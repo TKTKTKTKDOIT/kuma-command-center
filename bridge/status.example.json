@@ -1,0 +1,116 @@
+{
+  "openclaw": [
+    {
+      "id": "openclaw-1",
+      "name": "OpenClaw-1",
+      "team": "openclaw",
+      "role": "기획",
+      "status": "working",
+      "task": "2분기 매장 운영 자동화 로드맵 초안 정리",
+      "model": "qwen3:8b",
+      "updatedAt": "2026-12-16T06:00:00Z"
+    },
+    {
+      "id": "openclaw-2",
+      "name": "OpenClaw-2",
+      "team": "openclaw",
+      "role": "개발",
+      "status": "working",
+      "task": "로컬 브리지 상태 파일 출력 포맷 점검",
+      "model": "qwen3:8b",
+      "updatedAt": "2026-12-16T06:00:00Z"
+    },
+    {
+      "id": "openclaw-3",
+      "name": "OpenClaw-3",
+      "team": "openclaw",
+      "role": "디자인",
+      "status": "done",
+      "task": "양피지 톤 오피스 카드 여백·배지 시안 확정",
+      "model": "qwen3:8b",
+      "updatedAt": "2026-12-16T06:00:00Z"
+    },
+    {
+      "id": "openclaw-4",
+      "name": "OpenClaw-4",
+      "team": "openclaw",
+      "role": "검수",
+      "status": "idle",
+      "task": "로컬 브리지 SSE 연결 체크리스트 대기",
+      "model": "qwen3:8b",
+      "updatedAt": "2026-12-16T06:00:00Z"
+    },
+    {
+      "id": "openclaw-5",
+      "name": "OpenClaw-5",
+      "team": "openclaw",
+      "role": "문서",
+      "status": "done",
+      "task": "스테이지 4 브리지 연동 설계 문서 정리",
+      "model": "qwen3:8b",
+      "updatedAt": "2026-12-16T06:00:00Z"
+    }
+  ],
+  "hermes": [
+    {
+      "id": "hermes-1",
+      "name": "Hermes-1",
+      "team": "hermes",
+      "role": "리서치",
+      "status": "working",
+      "task": "시즌 메뉴 가격대 및 주변 상권 동향 조사",
+      "model": "qwen3:8b",
+      "updatedAt": "2026-12-16T06:00:00Z"
+    },
+    {
+      "id": "hermes-2",
+      "name": "Hermes-2",
+      "team": "hermes",
+      "role": "자동화",
+      "status": "error",
+      "task": "일일 마감 리포트 샘플 변환 규칙 검증 실패",
+      "model": "qwen3:8b",
+      "updatedAt": "2026-12-16T06:00:00Z"
+    },
+    {
+      "id": "hermes-3",
+      "name": "Hermes-3",
+      "team": "hermes",
+      "role": "데이터",
+      "status": "done",
+      "task": "주간 시간대별 주문 패턴 요약표 산출 완료",
+      "model": "qwen3:8b",
+      "updatedAt": "2026-12-16T06:00:00Z"
+    },
+    {
+      "id": "hermes-4",
+      "name": "Hermes-4",
+      "team": "hermes",
+      "role": "운영",
+      "status": "working",
+      "task": "지점별 오픈 체크리스트 배정 현황 확인",
+      "model": "qwen3:8b",
+      "updatedAt": "2026-12-16T06:00:00Z"
+    },
+    {
+      "id": "hermes-5",
+      "name": "Hermes-5",
+      "team": "hermes",
+      "role": "품질",
+      "status": "idle",
+      "task": "레시피 표준 준수율 샘플 검수 순서 대기",
+      "model": "qwen3:8b",
+      "updatedAt": "2026-12-16T06:00:00Z"
+    },
+    {
+      "id": "hermes-6",
+      "name": "Hermes-6",
+      "team": "hermes",
+      "role": "지원",
+      "status": "working",
+      "task": "신규 스태프 온보딩 FAQ 답변 템플릿 정리",
+      "model": "qwen3:8b",
+      "updatedAt": "2026-12-16T06:00:00Z"
+    }
+  ]
+}

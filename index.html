@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kuma Command Center · 종합오피스 상황판 (Stage 3)</title>
+  <title>Kuma Command Center · 종합오피스 상황판 (Stage 4)</title>
   <style>
     :root {
       --bg-parchment: #f5edd9;
@@ -43,9 +43,7 @@
       --radius-sm: 10px;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -77,7 +75,7 @@
       box-shadow: var(--shadow-panel);
       display: flex;
       flex-direction: column;
-      gap: 13px;
+      gap: 12px;
       position: relative;
       overflow: hidden;
     }
@@ -110,7 +108,7 @@
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px 10px;
     }
 
     .brand-mark {
@@ -129,7 +127,7 @@
 
     h1 {
       margin: 0;
-      font-size: 1.28rem;
+      font-size: 1.26rem;
       font-weight: 800;
       letter-spacing: -0.02em;
       color: var(--text-main);
@@ -149,49 +147,114 @@
       white-space: nowrap;
     }
 
-    .mock-pill {
+    /* Connection status badge */
+    .conn-badge {
       display: inline-flex;
       align-items: center;
-      font-size: 0.72rem;
-      font-weight: 700;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      border-radius: 999px;
+      padding: 2px 10px;
+      border: 1.5px solid transparent;
+      white-space: nowrap;
+    }
+
+    .conn-badge.conn-mock {
       color: var(--text-sub);
       background: var(--bg-parchment);
-      border: 1px solid var(--border-soft);
-      border-radius: 999px;
-      padding: 2px 9px;
-      white-space: nowrap;
+      border-color: var(--border-soft);
+    }
+
+    .conn-badge.conn-connecting {
+      color: #9a5b13;
+      background: #fef5e7;
+      border-color: #f0c27b;
+    }
+
+    .conn-badge.conn-live {
+      color: var(--st-working);
+      background: var(--st-working-bg);
+      border-color: var(--st-working-bd);
+    }
+
+    .conn-badge.conn-reconnecting {
+      color: #b45309;
+      background: #fff4e5;
+      border-color: #f2b872;
+    }
+
+    .conn-badge.conn-fallback {
+      color: var(--st-error);
+      background: var(--st-error-bg);
+      border-color: var(--st-error-bd);
     }
 
     .subtitle {
       margin: 0;
-      font-size: 0.81rem;
+      font-size: 0.8rem;
       color: var(--text-sub);
     }
 
-    /* Simulator & Burst controls */
-    .sim-controls {
+    /* Controls */
+    .controls-wrap {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 8px;
     }
 
+    .control-divider {
+      width: 1.5px;
+      height: 24px;
+      background: #dec8a4;
+      margin: 0 2px;
+    }
+
     .btn {
       appearance: none;
       font-family: inherit;
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       font-weight: 800;
-      padding: 8px 13px;
+      padding: 8px 12px;
       border-radius: 11px;
       cursor: pointer;
       white-space: nowrap;
       transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease, background-color 0.15s ease;
     }
 
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      filter: none;
+      transform: none;
+    }
+
     .btn:focus-visible {
       outline: 3px solid #f59e0b;
       outline-offset: 2px;
     }
+
+    .btn-bridge {
+      border: 2px solid #1b5c3d;
+      background: linear-gradient(180deg, #2ca368 0%, #207a4d 100%);
+      color: #fffaf0;
+      box-shadow: 0 3px 0 #1b5c3d;
+    }
+
+    .btn-bridge:hover:not(:disabled) { filter: brightness(1.06); }
+    .btn-bridge:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #1b5c3d;
+    }
+
+    .btn-disconnect {
+      border: 1.8px solid var(--accent-red);
+      background: #fff2ef;
+      color: var(--accent-red);
+    }
+
+    .btn-disconnect:hover:not(:disabled) { background: #fde2dc; }
 
     .btn-primary {
       border: 2px solid var(--accent-red-dark);
@@ -206,8 +269,8 @@
       box-shadow: 0 3px 0 #1c6640;
     }
 
-    .btn-primary:hover { filter: brightness(1.05); }
-    .btn-primary:active {
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.05); }
+    .btn-primary:active:not(:disabled) {
       transform: translateY(2px);
       box-shadow: 0 1px 0 var(--accent-red-dark);
     }
@@ -219,8 +282,8 @@
       box-shadow: 0 3px 0 #8a4b12;
     }
 
-    .btn-burst:hover { filter: brightness(1.05); }
-    .btn-burst:active {
+    .btn-burst:hover:not(:disabled) { filter: brightness(1.05); }
+    .btn-burst:active:not(:disabled) {
       transform: translateY(2px);
       box-shadow: 0 1px 0 #8a4b12;
     }
@@ -232,8 +295,8 @@
       box-shadow: 0 2px 0 #a98157;
     }
 
-    .btn-secondary:hover { background: #efe2c8; }
-    .btn-secondary:active {
+    .btn-secondary:hover:not(:disabled) { background: #efe2c8; }
+    .btn-secondary:active:not(:disabled) {
       transform: translateY(1px);
       box-shadow: 0 1px 0 #a98157;
     }
@@ -244,7 +307,7 @@
       color: var(--text-sub);
     }
 
-    .btn-ghost:hover {
+    .btn-ghost:hover:not(:disabled) {
       background: #f5ead4;
       color: var(--text-main);
     }
@@ -278,29 +341,10 @@
       border: 1.5px solid transparent;
     }
 
-    .counter-chip.working {
-      color: var(--st-working);
-      background: var(--st-working-bg);
-      border-color: var(--st-working-bd);
-    }
-
-    .counter-chip.idle {
-      color: var(--st-idle);
-      background: var(--st-idle-bg);
-      border-color: var(--st-idle-bd);
-    }
-
-    .counter-chip.done {
-      color: var(--st-done);
-      background: var(--st-done-bg);
-      border-color: var(--st-done-bd);
-    }
-
-    .counter-chip.error {
-      color: var(--st-error);
-      background: var(--st-error-bg);
-      border-color: var(--st-error-bd);
-    }
+    .counter-chip.working { color: var(--st-working); background: var(--st-working-bg); border-color: var(--st-working-bd); }
+    .counter-chip.idle    { color: var(--st-idle);    background: var(--st-idle-bg);    border-color: var(--st-idle-bd); }
+    .counter-chip.done    { color: var(--st-done);    background: var(--st-done-bg);    border-color: var(--st-done-bd); }
+    .counter-chip.error   { color: var(--st-error);   background: var(--st-error-bg);   border-color: var(--st-error-bd); }
 
     .counter-num {
       font-variant-numeric: tabular-nums;
@@ -357,9 +401,9 @@
     }
 
     .dot.working { background: var(--st-working); }
-    .dot.idle { background: var(--st-idle); }
-    .dot.done { background: var(--st-done); }
-    .dot.error { background: var(--st-error); }
+    .dot.idle    { background: var(--st-idle); }
+    .dot.done    { background: var(--st-done); }
+    .dot.error   { background: var(--st-error); }
 
     /* Office Floor */
     .office-floor {
@@ -398,7 +442,7 @@
       background: rgba(255, 250, 240, 0.88);
       border: 1.5px dashed var(--border-soft);
       border-radius: 12px;
-      font-size: 0.81rem;
+      font-size: 0.8rem;
       color: var(--text-sub);
     }
 
@@ -455,7 +499,7 @@
     }
 
     .wing-badge.openclaw { background: var(--accent-red); }
-    .wing-badge.hermes { background: var(--accent-orange); }
+    .wing-badge.hermes   { background: var(--accent-orange); }
 
     .wing-title {
       margin: 0;
@@ -480,7 +524,7 @@
       gap: 13px;
     }
 
-    /* Agent Desk Card (clickable & keyboard focusable) */
+    /* Agent Desk Card */
     .agent-card {
       background: var(--bg-card);
       border: 1.8px solid var(--border-brown);
@@ -526,9 +570,9 @@
     }
 
     .agent-card[data-status="working"] .desk-strip { background: var(--st-working); }
-    .agent-card[data-status="idle"] .desk-strip { background: var(--st-idle); }
-    .agent-card[data-status="done"] .desk-strip { background: var(--st-done); }
-    .agent-card[data-status="error"] .desk-strip { background: var(--st-error); }
+    .agent-card[data-status="idle"] .desk-strip    { background: var(--st-idle); }
+    .agent-card[data-status="done"] .desk-strip    { background: var(--st-done); }
+    .agent-card[data-status="error"] .desk-strip   { background: var(--st-error); }
 
     .card-top {
       display: flex;
@@ -537,7 +581,6 @@
       min-width: 0;
     }
 
-    /* Character seat — completely still normally (zero idle/wandering motion) */
     .seat-box {
       width: 48px;
       height: 48px;
@@ -572,7 +615,6 @@
       will-change: transform;
     }
 
-    /* Event pop badge (✓ for done, ! for error) — hidden unless triggered */
     .motion-pop {
       position: absolute;
       top: -9px;
@@ -592,15 +634,8 @@
       box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
     }
 
-    .motion-pop.pop-done {
-      background: var(--st-done);
-      animation: pop-badge 0.95s ease-out 1;
-    }
-
-    .motion-pop.pop-error {
-      background: var(--st-error);
-      animation: pop-badge 0.9s ease-out 1;
-    }
+    .motion-pop.pop-done  { background: var(--st-done);  animation: pop-badge 0.95s ease-out 1; }
+    .motion-pop.pop-error { background: var(--st-error); animation: pop-badge 0.9s ease-out 1; }
 
     @keyframes pop-badge {
       0%   { opacity: 0; transform: translate3d(0, 6px, 0) scale(0.6); }
@@ -609,8 +644,6 @@
       100% { opacity: 0; transform: translate3d(0, -9px, 0) scale(0.85); }
     }
 
-    /* Event-specific short CSS transform motions (0.85s ~ 1.0s, one-shot only) */
-    /* 1) Working: lean slightly toward desk with small typing nods */
     @keyframes motion-working {
       0%   { transform: translate3d(0, -2px, 0) rotate(0deg); }
       18%  { transform: translate3d(1px, 0px, 0) rotate(7deg); }
@@ -621,7 +654,6 @@
       100% { transform: translate3d(0, -2px, 0) rotate(0deg); }
     }
 
-    /* 2) Done: light jump */
     @keyframes motion-done {
       0%   { transform: translate3d(0, -2px, 0) scale(1); }
       24%  { transform: translate3d(0, -14px, 0) scale(1.1); }
@@ -631,7 +663,6 @@
       100% { transform: translate3d(0, -2px, 0) scale(1); }
     }
 
-    /* 3) Error: short left-right shake */
     @keyframes motion-error {
       0%   { transform: translate3d(0, -2px, 0) rotate(0deg); }
       16%  { transform: translate3d(-5px, -2px, 0) rotate(-8deg); }
@@ -642,7 +673,6 @@
       100% { transform: translate3d(0, -2px, 0) rotate(0deg); }
     }
 
-    /* 4) Idle: gentle settle/sink slightly */
     @keyframes motion-idle {
       0%   { transform: translate3d(0, -2px, 0) scaleY(1); }
       38%  { transform: translate3d(0, 2px, 0) scaleY(0.93); }
@@ -711,29 +741,10 @@
       white-space: nowrap;
     }
 
-    .status-pill.working {
-      color: var(--st-working);
-      background: var(--st-working-bg);
-      border-color: var(--st-working-bd);
-    }
-
-    .status-pill.idle {
-      color: var(--st-idle);
-      background: var(--st-idle-bg);
-      border-color: var(--st-idle-bd);
-    }
-
-    .status-pill.done {
-      color: var(--st-done);
-      background: var(--st-done-bg);
-      border-color: var(--st-done-bd);
-    }
-
-    .status-pill.error {
-      color: var(--st-error);
-      background: var(--st-error-bg);
-      border-color: var(--st-error-bd);
-    }
+    .status-pill.working { color: var(--st-working); background: var(--st-working-bg); border-color: var(--st-working-bd); }
+    .status-pill.idle    { color: var(--st-idle);    background: var(--st-idle-bg);    border-color: var(--st-idle-bd); }
+    .status-pill.done    { color: var(--st-done);    background: var(--st-done-bg);    border-color: var(--st-done-bd); }
+    .status-pill.error   { color: var(--st-error);   background: var(--st-error-bg);   border-color: var(--st-error-bd); }
 
     .model-badge {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -776,7 +787,7 @@
       color: var(--border-brown);
     }
 
-    /* Bottom Recent Completed 3 (Dynamic Feed) */
+    /* Bottom Recent Completed 3 */
     .recent-panel {
       background: var(--bg-card);
       border: 2px solid var(--border-brown);
@@ -910,9 +921,7 @@
       overflow: hidden;
     }
 
-    .detail-drawer.is-open {
-      transform: translateX(0);
-    }
+    .detail-drawer.is-open { transform: translateX(0); }
 
     .drawer-header {
       padding: 16px 18px;
@@ -971,10 +980,7 @@
     }
 
     .drawer-close:hover { background: #f2e4c9; }
-    .drawer-close:focus-visible {
-      outline: 3px solid #f59e0b;
-      outline-offset: 2px;
-    }
+    .drawer-close:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
 
     .drawer-body {
       padding: 18px;
@@ -1012,17 +1018,8 @@
       align-items: start;
     }
 
-    .detail-grid dt {
-      font-weight: 700;
-      color: var(--text-sub);
-    }
-
-    .detail-grid dd {
-      margin: 0;
-      color: var(--text-main);
-      font-weight: 600;
-      word-break: keep-all;
-    }
+    .detail-grid dt { font-weight: 700; color: var(--text-sub); }
+    .detail-grid dd { margin: 0; color: var(--text-main); font-weight: 600; word-break: keep-all; }
 
     .mock-notice {
       font-size: 0.75rem;
@@ -1036,30 +1033,18 @@
 
     /* Responsive */
     @media (max-width: 1080px) {
-      .office-wings {
-        grid-template-columns: 1fr;
-      }
-      .recent-list {
-        grid-template-columns: 1fr;
-      }
+      .office-wings { grid-template-columns: 1fr; }
+      .recent-list  { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 600px) {
-      body {
-        padding: 12px 10px 24px;
-      }
-      .desk-grid {
-        grid-template-columns: 1fr;
-      }
-      .top-bar {
-        padding: 14px 15px;
-      }
-      .office-floor {
-        padding: 14px;
-      }
+      body { padding: 12px 10px 24px; }
+      .desk-grid { grid-template-columns: 1fr; }
+      .top-bar { padding: 14px 15px; }
+      .office-floor { padding: 14px; }
+      .control-divider { display: none; }
     }
 
-    /* Respect reduced motion: disable all movement animations */
     @media (prefers-reduced-motion: reduce) {
       .avatar-char.motion-working,
       .avatar-char.motion-done,
@@ -1087,16 +1072,19 @@
           <div class="title-row">
             <span class="brand-mark" aria-hidden="true">🐻</span>
             <h1>Kuma Command Center · 종합오피스 상황판</h1>
-            <span class="stage-badge">Stage 3 · 이벤트 이동 엔진</span>
-            <span class="mock-pill">목업 데이터 · 연동 전</span>
+            <span class="stage-badge">Stage 4 · 로컬 브리지 연동</span>
+            <span id="connBadge" class="conn-badge conn-mock" aria-live="polite">목업 모드</span>
           </div>
-          <p class="subtitle">배회 없음 · 상태 변경 이벤트 시 최대 2명 동시 이동 + FIFO 큐 순차 처리 (카드 클릭으로 모델 상세)</p>
+          <p class="subtitle">로컬 브리지(127.0.0.1:8790 SSE) 연결 또는 목업 시뮬레이터 전환 · 동시 이동 최대 2명 + FIFO 큐 (배회 없음)</p>
         </div>
 
-        <div class="sim-controls" role="group" aria-label="시뮬레이터 및 이벤트 이동 엔진 컨트롤">
-          <button type="button" id="simToggleBtn" class="btn btn-primary" aria-pressed="false">▶ 시뮬레이터 시작</button>
+        <div class="controls-wrap" role="group" aria-label="브리지 연결 및 시뮬레이터 컨트롤">
+          <button type="button" id="bridgeConnectBtn" class="btn btn-bridge">🔗 브리지 연결</button>
+          <button type="button" id="bridgeDisconnectBtn" class="btn btn-disconnect" disabled>🔌 연결 해제</button>
+          <span class="control-divider" aria-hidden="true"></span>
+          <button type="button" id="simToggleBtn" class="btn btn-primary" aria-pressed="false">▶ 목업 시작</button>
           <button type="button" id="simStepBtn" class="btn btn-secondary">한 단계 실행</button>
-          <button type="button" id="burstTestBtn" class="btn btn-burst">⚡ 이벤트 버스트 테스트 (5건 동시)</button>
+          <button type="button" id="burstTestBtn" class="btn btn-burst">⚡ 버스트 테스트 (5건)</button>
           <button type="button" id="simResetBtn" class="btn btn-ghost">초기화</button>
         </div>
       </div>
@@ -1113,7 +1101,7 @@
         <div class="engine-status-wrap" aria-live="polite">
           <span id="engineBadge" class="engine-badge">이동 중 0/2 · 대기열 0건</span>
           <span id="engineActiveNames" class="engine-active-names">이동 중: 없음</span>
-          <span id="simStateBadge" class="sim-state-text">목업 시뮬레이터: 대기 중</span>
+          <span id="simStateBadge" class="sim-state-text">데이터 소스: 목업 모드</span>
         </div>
       </div>
     </header>
@@ -1121,7 +1109,7 @@
     <!-- Main Office Floor -->
     <main class="office-floor" aria-label="오피스 좌석 배치도">
       <div class="floor-meta">
-        <span>🪑 총 <strong>11석</strong> · 평소 전원 정지 · 작업중(끄덕임) · 완료(점프+✓) · 오류(흔들림+!) · 대기(가라앉음)</span>
+        <span>🪑 총 <strong>11석</strong> · 브리지 주소 고정: <code>http://127.0.0.1:8790/events</code> (외부 주소 차단)</span>
         <span id="changeLog" class="change-log" aria-live="polite">목업 데이터 초기 상태 표시 중</span>
       </div>
 
@@ -1152,17 +1140,17 @@
       </div>
     </main>
 
-    <!-- Bottom: Recent Completed 3 (Dynamic Feed) -->
+    <!-- Bottom: Recent Completed 3 -->
     <section class="recent-panel" aria-labelledby="recent-heading">
       <div class="recent-header">
         <h2 id="recent-heading" class="recent-title">✅ 최근 완료 3건</h2>
-        <span class="recent-sub">이벤트 엔진에서 '완료' 실행 시 맨 위에 자동 추가 · 항상 최신 3건 유지 (목업)</span>
+        <span id="recentSourceNote" class="recent-sub">이벤트 엔진에서 '완료' 실행 시 맨 위에 자동 추가 · 항상 최신 3건 유지 (목업 모드)</span>
       </div>
       <ul id="recentList" class="recent-list" aria-live="polite"></ul>
     </section>
 
     <div class="footer-note">
-      Kuma Command Center · Stage 3 이벤트 이동 엔진 (목업 데이터 · 동시 최대 2명 + FIFO 큐 상한 12건 · 모델 플레이스홀더 qwen3:8b)
+      Kuma Command Center · Stage 4 로컬 브리지 연동 (127.0.0.1:8790 SSE 전용 · 동시 최대 2명 + FIFO 큐 · 비밀값 미노출)
     </div>
   </div>
 
@@ -1182,7 +1170,7 @@
 
     <div class="drawer-body">
       <section class="detail-section" aria-label="에이전트 현재 상태">
-        <h3 class="detail-section-title">에이전트 현황 (목업)</h3>
+        <h3 id="detailStatusHeading" class="detail-section-title">에이전트 현황 (목업)</h3>
         <dl class="detail-grid">
           <dt>이름</dt>
           <dd id="detailName">-</dd>
@@ -1200,8 +1188,10 @@
       </section>
 
       <section class="detail-section" aria-label="모델 상세 정보">
-        <h3 class="detail-section-title">모델 상세 (목업/플레이스홀더)</h3>
+        <h3 id="detailModelHeading" class="detail-section-title">모델 상세</h3>
         <dl class="detail-grid">
+          <dt>데이터 소스</dt>
+          <dd id="detailSource">목업 모드</dd>
           <dt>모델명</dt>
           <dd id="detailModelName">qwen3:8b (플레이스홀더)</dd>
           <dt>실행 위치</dt>
@@ -1211,8 +1201,8 @@
           <dt>용도/메모</dt>
           <dd id="detailMemo">-</dd>
         </dl>
-        <div class="mock-notice">
-          ※ 현재 화면은 <strong>Stage 3 목업/플레이스홀더</strong>입니다. 실제 모델 런타임, 엔드포인트, 컨텍스트 한도는 추후 실시간 연동 단계에서 확인·반영됩니다.
+        <div id="detailNotice" class="mock-notice">
+          ※ 현재 화면은 <strong>목업 모드</strong>입니다. 로컬 브리지(<code>127.0.0.1:8790</code>)에 연결하면 브리지가 전달하는 실제 <code>model</code> 값이 표시되며, 비어 있는 항목은 '연동 후 확인'으로 표기됩니다.
         </div>
       </section>
     </div>
@@ -1220,6 +1210,21 @@
 
   <script>
     (function () {
+      // Strictly fixed loopback SSE endpoint (external hosts are blocked)
+      const BRIDGE_SSE_URL = "http://127.0.0.1:8790/events";
+      const HEARTBEAT_TIMEOUT_MS = 35000;
+      const BACKOFF_BASE_MS = 1000;
+      const BACKOFF_MAX_MS = 30000;
+
+      function isLoopbackBridgeUrl(rawUrl) {
+        try {
+          const parsed = new URL(rawUrl);
+          return parsed.protocol === "http:" && parsed.hostname === "127.0.0.1" && parsed.pathname === "/events";
+        } catch {
+          return false;
+        }
+      }
+
       const STATUS_META = {
         working: { label: "작업 중", dotClass: "working", motionClass: "motion-working", durationMs: 1000, popText: "",  popClass: "" },
         idle:    { label: "대기",    dotClass: "idle",    motionClass: "motion-idle",    durationMs: 850,  popText: "",  popClass: "" },
@@ -1236,28 +1241,27 @@
 
       const INITIAL_AGENTS = [
         // OpenClaw 5
-        { id: "openclaw-1", team: "openclaw", name: "OpenClaw-1", role: "기획",   emoji: "🧸", status: "working", task: "2분기 매장 운영 자동화 로드맵 초안 정리", model: "qwen3:8b", updatedAt: "초기 상태", memo: "기획 문서 초안 및 우선순위 정리 보조 (목업)" },
-        { id: "openclaw-2", team: "openclaw", name: "OpenClaw-2", role: "개발",   emoji: "🐻", status: "working", task: "발주 알림 워크플로 모듈 구조 설계 및 점검", model: "qwen3:8b", updatedAt: "초기 상태", memo: "코드 구조 설계 및 스크립트 프로토타이핑 보조 (목업)" },
-        { id: "openclaw-3", team: "openclaw", name: "OpenClaw-3", role: "디자인", emoji: "🦊", status: "done",    task: "양피지 톤 오피스 카드 여백·배지 시안 확정", model: "qwen3:8b", updatedAt: "초기 상태", memo: "UI 레이아웃 문구 및 컴포넌트 가이드 정리 (목업)" },
-        { id: "openclaw-4", team: "openclaw", name: "OpenClaw-4", role: "검수",   emoji: "🦉", status: "idle",    task: "스테이지 3 이벤트 이동 엔진 체크리스트 대기", model: "qwen3:8b", updatedAt: "초기 상태", memo: "화면 체크리스트 및 예외 케이스 점검 보조 (목업)" },
-        { id: "openclaw-5", team: "openclaw", name: "OpenClaw-5", role: "문서",   emoji: "🦫", status: "done",    task: "종합오피스 상황판 화면 명세서 v1.0 정리", model: "qwen3:8b", updatedAt: "초기 상태", memo: "운영 매뉴얼 및 릴리스 노트 요약 작성 (목업)" },
+        { id: "openclaw-1", team: "openclaw", name: "OpenClaw-1", role: "기획",   emoji: "🧸", status: "working", task: "2분기 매장 운영 자동화 로드맵 초안 정리", model: "qwen3:8b", updatedAt: "초기 상태", memo: "기획 문서 초안 및 우선순위 정리 보조" },
+        { id: "openclaw-2", team: "openclaw", name: "OpenClaw-2", role: "개발",   emoji: "🐻", status: "working", task: "발주 알림 워크플로 모듈 구조 설계 및 점검", model: "qwen3:8b", updatedAt: "초기 상태", memo: "코드 구조 설계 및 스크립트 프로토타이핑 보조" },
+        { id: "openclaw-3", team: "openclaw", name: "OpenClaw-3", role: "디자인", emoji: "🦊", status: "done",    task: "양피지 톤 오피스 카드 여백·배지 시안 확정", model: "qwen3:8b", updatedAt: "초기 상태", memo: "UI 레이아웃 문구 및 컴포넌트 가이드 정리" },
+        { id: "openclaw-4", team: "openclaw", name: "OpenClaw-4", role: "검수",   emoji: "🦉", status: "idle",    task: "로컬 브리지 SSE 연결 체크리스트 대기", model: "qwen3:8b", updatedAt: "초기 상태", memo: "화면 체크리스트 및 예외 케이스 점검 보조" },
+        { id: "openclaw-5", team: "openclaw", name: "OpenClaw-5", role: "문서",   emoji: "🦫", status: "done",    task: "종합오피스 상황판 브리지 설계 문서 정리", model: "qwen3:8b", updatedAt: "초기 상태", memo: "운영 매뉴얼 및 릴리스 노트 요약 작성" },
 
         // Hermes 6
-        { id: "hermes-1", team: "hermes", name: "Hermes-1", role: "리서치", emoji: "🦝", status: "working", task: "시즌 메뉴 가격대 및 주변 상권 동향 조사", model: "qwen3:8b", updatedAt: "초기 상태", memo: "시장 동향 자료 요약 및 비교표 초안 생성 (목업)" },
-        { id: "hermes-2", team: "hermes", name: "Hermes-2", role: "자동화", emoji: "🤖", status: "error",   task: "일일 마감 리포트 샘플 변환 규칙 검증 실패", model: "qwen3:8b", updatedAt: "초기 상태", memo: "반복 업무 시나리오 규칙 점검 보조 (목업)" },
-        { id: "hermes-3", team: "hermes", name: "Hermes-3", role: "데이터", emoji: "🦡", status: "done",    task: "주간 시간대별 주문 패턴 요약표 산출 완료", model: "qwen3:8b", updatedAt: "초기 상태", memo: "표 집계 요약 및 이상치 메모 작성 (목업)" },
-        { id: "hermes-4", team: "hermes", name: "Hermes-4", role: "운영",   emoji: "🐻‍❄️", status: "working", task: "지점별 오픈 체크리스트 배정 현황 확인", model: "qwen3:8b", updatedAt: "초기 상태", memo: "일일 운영 점검 항목 분류 및 정리 (목업)" },
-        { id: "hermes-5", team: "hermes", name: "Hermes-5", role: "품질",   emoji: "🦅", status: "idle",    task: "레시피 표준 준수율 샘플 검수 순서 대기", model: "qwen3:8b", updatedAt: "초기 상태", memo: "품질 검수 체크 항목 정리 보조 (목업)" },
-        { id: "hermes-6", team: "hermes", name: "Hermes-6", role: "지원",   emoji: "🐶", status: "working", task: "신규 스태프 온보딩 FAQ 답변 템플릿 정리", model: "qwen3:8b", updatedAt: "초기 상태", memo: "내부 문의 응답 초안 및 FAQ 정리 (목업)" }
+        { id: "hermes-1", team: "hermes", name: "Hermes-1", role: "리서치", emoji: "🦝", status: "working", task: "시즌 메뉴 가격대 및 주변 상권 동향 조사", model: "qwen3:8b", updatedAt: "초기 상태", memo: "시장 동향 자료 요약 및 비교표 초안 생성" },
+        { id: "hermes-2", team: "hermes", name: "Hermes-2", role: "자동화", emoji: "🤖", status: "error",   task: "일일 마감 리포트 샘플 변환 규칙 검증 실패", model: "qwen3:8b", updatedAt: "초기 상태", memo: "반복 업무 시나리오 규칙 점검 보조" },
+        { id: "hermes-3", team: "hermes", name: "Hermes-3", role: "데이터", emoji: "🦡", status: "done",    task: "주간 시간대별 주문 패턴 요약표 산출 완료", model: "qwen3:8b", updatedAt: "초기 상태", memo: "표 집계 요약 및 이상치 메모 작성" },
+        { id: "hermes-4", team: "hermes", name: "Hermes-4", role: "운영",   emoji: "🐻‍❄️", status: "working", task: "지점별 오픈 체크리스트 배정 현황 확인", model: "qwen3:8b", updatedAt: "초기 상태", memo: "일일 운영 점검 항목 분류 및 정리" },
+        { id: "hermes-5", team: "hermes", name: "Hermes-5", role: "품질",   emoji: "🦅", status: "idle",    task: "레시피 표준 준수율 샘플 검수 순서 대기", model: "qwen3:8b", updatedAt: "초기 상태", memo: "품질 검수 체크 항목 정리 보조" },
+        { id: "hermes-6", team: "hermes", name: "Hermes-6", role: "지원",   emoji: "🐶", status: "working", task: "신규 스태프 온보딩 FAQ 답변 템플릿 정리", model: "qwen3:8b", updatedAt: "초기 상태", memo: "내부 문의 응답 초안 및 FAQ 정리" }
       ];
 
       const INITIAL_RECENT_COMPLETED = [
-        { agent: "OpenClaw-5", text: "오피스 상황판 스테이지 1 화면 명세서 정리 완료", time: "초기 목업" },
+        { agent: "OpenClaw-5", text: "오피스 상황판 스테이지 4 브리지 설계 문서 정리 완료", time: "초기 목업" },
         { agent: "Hermes-3",   text: "지난주 시간대별 피크 트래픽 집계표 검산 완료", time: "초기 목업" },
         { agent: "OpenClaw-3", text: "Kuma 양피지 컬러 팔레트 및 카드 여백 가이드 확정", time: "초기 목업" }
       ];
 
-      // Deterministic mock scenario sequence
       const MOCK_SCENARIO = [
         { id: "openclaw-2", status: "done",    task: "발주 알림 워크플로 모듈 구조 점검 완료" },
         { id: "hermes-2",   status: "working", task: "일일 마감 리포트 변환 규칙 재검증 진행 중" },
@@ -1268,12 +1272,9 @@
         { id: "openclaw-1", status: "working", task: "2분기 자동화 일정표 충돌 항목 재조정 중" },
         { id: "hermes-4",   status: "done",    task: "전 지점 오픈 체크리스트 배정 현황 확정 완료" },
         { id: "openclaw-3", status: "idle",    task: "다음 디자인 시안 요청 대기 중" },
-        { id: "hermes-6",   status: "done",    task: "신규 스태프 온보딩 FAQ 답변 템플릿 배포 완료" },
-        { id: "openclaw-4", status: "done",    task: "스테이지 3 이벤트 이동 엔진 검수 완료" },
-        { id: "hermes-2",   status: "error",   task: "일일 마감 리포트 예외 포맷 재확인 필요" }
+        { id: "hermes-6",   status: "done",    task: "신규 스태프 온보딩 FAQ 답변 템플릿 배포 완료" }
       ];
 
-      // 5 distinct agents burst test covering all 4 event types (done, error, working, idle, done)
       const BURST_EVENTS_BATCH = [
         { id: "openclaw-2", status: "done",    task: "[버스트] 발주 알림 워크플로 모듈 점검 완료" },
         { id: "hermes-2",   status: "error",   task: "[버스트] 마감 리포트 변환 규칙 예외 감지" },
@@ -1286,16 +1287,21 @@
       let agents = [];
       let recentCompleted = [];
       let scenarioIndex = 0;
-      let simTimerId = null; // Single simulator timer
-      let isRunning = false;
+      let simTimerId = null;
+      let isSimRunning = false;
       let selectedAgentId = null;
       let lastFocusedEl = null;
+      let isBridgeLive = false;
 
       // DOM refs
       const openclawGrid = document.getElementById("openclawGrid");
       const hermesGrid = document.getElementById("hermesGrid");
       const recentList = document.getElementById("recentList");
+      const recentSourceNote = document.getElementById("recentSourceNote");
       const changeLog = document.getElementById("changeLog");
+      const connBadge = document.getElementById("connBadge");
+      const bridgeConnectBtn = document.getElementById("bridgeConnectBtn");
+      const bridgeDisconnectBtn = document.getElementById("bridgeDisconnectBtn");
       const simToggleBtn = document.getElementById("simToggleBtn");
       const simStepBtn = document.getElementById("simStepBtn");
       const burstTestBtn = document.getElementById("burstTestBtn");
@@ -1316,6 +1322,9 @@
       const drawerAvatar = document.getElementById("drawerAvatar");
       const drawerAgentName = document.getElementById("drawerAgentName");
       const drawerTeamRole = document.getElementById("drawerTeamRole");
+      const detailStatusHeading = document.getElementById("detailStatusHeading");
+      const detailModelHeading = document.getElementById("detailModelHeading");
+      const detailSource = document.getElementById("detailSource");
       const detailName = document.getElementById("detailName");
       const detailTeam = document.getElementById("detailTeam");
       const detailRole = document.getElementById("detailRole");
@@ -1326,6 +1335,7 @@
       const detailProvider = document.getElementById("detailProvider");
       const detailContext = document.getElementById("detailContext");
       const detailMemo = document.getElementById("detailMemo");
+      const detailNotice = document.getElementById("detailNotice");
 
       const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -1333,12 +1343,23 @@
         return reducedMotionQuery && reducedMotionQuery.matches;
       }
 
-      function formatNowTime() {
+      function formatNowTime(isoOrText) {
+        if (isoOrText && typeof isoOrText === "string" && /^\d{4}-\d{2}-\d{2}T/.test(isoOrText)) {
+          const d = new Date(isoOrText);
+          if (!isNaN(d.getTime())) {
+            return (
+              String(d.getHours()).padStart(2, "0") + ":" +
+              String(d.getMinutes()).padStart(2, "0") + ":" +
+              String(d.getSeconds()).padStart(2, "0")
+            );
+          }
+        }
         const d = new Date();
-        const hh = String(d.getHours()).padStart(2, "0");
-        const mm = String(d.getMinutes()).padStart(2, "0");
-        const ss = String(d.getSeconds()).padStart(2, "0");
-        return hh + ":" + mm + ":" + ss;
+        return (
+          String(d.getHours()).padStart(2, "0") + ":" +
+          String(d.getMinutes()).padStart(2, "0") + ":" +
+          String(d.getSeconds()).padStart(2, "0")
+        );
       }
 
       function cloneInitialState() {
@@ -1359,7 +1380,8 @@
       }
 
       function createAgentCard(agent) {
-        const meta = STATUS_META[agent.status];
+        const meta = STATUS_META[agent.status] || STATUS_META.idle;
+        const modelLabel = agent.model ? agent.model : "연동 후 확인";
         const card = document.createElement("article");
         card.className = "agent-card";
         card.id = "card-" + agent.id;
@@ -1387,7 +1409,7 @@
                   '<span class="dot ' + meta.dotClass + '"></span>' +
                   '<span class="status-label">' + meta.label + '</span>' +
                 '</span>' +
-                '<span class="model-badge">' + agent.model + '</span>' +
+                '<span class="model-badge">' + modelLabel + '</span>' +
               '</div>' +
             '</div>' +
           '</div>' +
@@ -1444,13 +1466,17 @@
 
       function updateDrawerContent(agent) {
         if (!agent) return;
-        const meta = STATUS_META[agent.status];
+        const meta = STATUS_META[agent.status] || STATUS_META.idle;
         drawerAvatar.textContent = agent.emoji;
         drawerAgentName.textContent = agent.name;
-        drawerTeamRole.textContent = TEAM_LABELS[agent.team] + " 팀 · " + agent.role;
+        drawerTeamRole.textContent = (TEAM_LABELS[agent.team] || agent.team) + " 팀 · " + agent.role;
+
+        detailStatusHeading.textContent = isBridgeLive ? "에이전트 현황 (로컬 브리지 실시간)" : "에이전트 현황 (목업)";
+        detailModelHeading.textContent = isBridgeLive ? "모델 상세 (브리지 수신값)" : "모델 상세 (목업/플레이스홀더)";
+        detailSource.textContent = isBridgeLive ? "로컬 브리지 (127.0.0.1:8790 SSE)" : "목업 모드 (로컬 브리지 미연결)";
 
         detailName.textContent = agent.name;
-        detailTeam.textContent = TEAM_LABELS[agent.team];
+        detailTeam.textContent = TEAM_LABELS[agent.team] || agent.team;
         detailRole.textContent = agent.role;
         detailStatus.innerHTML =
           '<span class="status-pill ' + meta.dotClass + '">' +
@@ -1460,10 +1486,20 @@
         detailTask.textContent = agent.task;
         detailUpdated.textContent = agent.updatedAt;
 
-        detailModelName.textContent = agent.model + " (플레이스홀더)";
-        detailProvider.textContent = "연동 후 확인 (목업)";
-        detailContext.textContent = "연동 후 확인 (목업)";
-        detailMemo.textContent = agent.memo;
+        if (isBridgeLive) {
+          detailModelName.textContent = agent.model ? agent.model : "연동 후 확인";
+          detailProvider.textContent = "연동 후 확인";
+          detailContext.textContent = "연동 후 확인";
+          detailNotice.innerHTML =
+            "※ <strong>로컬 브리지 실시간 연결 중</strong>입니다. 브리지 화이트리스트를 통과한 <code>model</code> 값을 표시하며, 미제공 항목은 '연동 후 확인'으로 표기됩니다.";
+        } else {
+          detailModelName.textContent = agent.model ? (agent.model + " (플레이스홀더)") : "연동 후 확인";
+          detailProvider.textContent = "연동 후 확인 (목업)";
+          detailContext.textContent = "연동 후 확인 (목업)";
+          detailNotice.innerHTML =
+            "※ 현재 <strong>목업/폴백 상태</strong>입니다. 로컬 브리지(<code>127.0.0.1:8790</code>)에 연결하면 브리지에서 수신한 실제 <code>model</code> 값이 반영됩니다.";
+        }
+        detailMemo.textContent = agent.memo || "연동 후 확인";
       }
 
       function openDetailDrawer(agentId, triggerEl) {
@@ -1506,33 +1542,51 @@
         }
       }
 
-      // Apply state & DOM update for a single agent event
       function commitAgentEventToDOM(event) {
         const agent = agents.find(function (a) { return a.id === event.id; });
         if (!agent) return null;
 
         const prevStatus = agent.status;
-        const nowStr = formatNowTime();
+        const nowStr = formatNowTime(event.updatedAt);
 
-        agent.status = event.status;
-        agent.task = event.task;
+        if (STATUS_META[event.status]) {
+          agent.status = event.status;
+        }
+        if (typeof event.task === "string" && event.task) {
+          agent.task = event.task;
+        }
+        if (typeof event.model === "string") {
+          agent.model = event.model;
+        }
+        if (typeof event.name === "string" && event.name) {
+          agent.name = event.name;
+        }
+        if (typeof event.role === "string" && event.role) {
+          agent.role = event.role;
+        }
         agent.updatedAt = nowStr;
 
         const card = document.getElementById("card-" + agent.id);
         if (card) {
-          const nextMeta = STATUS_META[agent.status];
+          const nextMeta = STATUS_META[agent.status] || STATUS_META.idle;
           card.dataset.status = agent.status;
           card.setAttribute("aria-label", agent.name + " " + agent.role + ", 상태 " + nextMeta.label + ", 모델 상세 열기");
 
+          const nameEl = card.querySelector(".agent-name");
+          const roleEl = card.querySelector(".agent-role");
           const pill = card.querySelector(".status-pill");
           const dot = card.querySelector(".dot");
           const label = card.querySelector(".status-label");
+          const modelEl = card.querySelector(".model-badge");
           const taskEl = card.querySelector(".task-line");
           const updatedEl = card.querySelector(".card-updated");
 
+          if (nameEl) nameEl.textContent = agent.name;
+          if (roleEl) roleEl.textContent = agent.role;
           pill.className = "status-pill " + nextMeta.dotClass;
           dot.className = "dot " + nextMeta.dotClass;
           label.textContent = nextMeta.label;
+          if (modelEl) modelEl.textContent = agent.model ? agent.model : "연동 후 확인";
           taskEl.textContent = agent.task;
           taskEl.title = agent.task;
           updatedEl.textContent = "변경: " + agent.updatedAt;
@@ -1554,26 +1608,53 @@
           updateDrawerContent(agent);
         }
 
+        const prefix = isBridgeLive ? "[실시간 " : "[";
         changeLog.textContent =
-          "[" + nowStr + "] " + agent.name + " (" + STATUS_META[prevStatus].label + " → " + STATUS_META[agent.status].label + ")";
+          prefix + nowStr + "] " + agent.name + " (" + STATUS_META[prevStatus].label + " → " + STATUS_META[agent.status].label + ")";
 
         return agent;
       }
 
+      function applyBridgeSnapshot(snapshot) {
+        if (!snapshot || !Array.isArray(snapshot.agents)) return;
+        const incomingById = new Map();
+        snapshot.agents.forEach(function (item) {
+          if (item && typeof item.id === "string") {
+            incomingById.set(item.id, item);
+          }
+        });
+
+        agents.forEach(function (agent) {
+          const inc = incomingById.get(agent.id);
+          if (!inc) return;
+          if (STATUS_META[inc.status]) agent.status = inc.status;
+          if (typeof inc.name === "string" && inc.name) agent.name = inc.name;
+          if (typeof inc.role === "string" && inc.role) agent.role = inc.role;
+          if (typeof inc.task === "string" && inc.task) agent.task = inc.task;
+          if (typeof inc.model === "string") agent.model = inc.model;
+          agent.updatedAt = formatNowTime(inc.updatedAt);
+        });
+
+        MotionEngine.clearAll();
+        renderAllCards();
+        updateSummaryCounts();
+        if (selectedAgentId) {
+          const current = agents.find(function (a) { return a.id === selectedAgentId; });
+          if (current) updateDrawerContent(current);
+        }
+
+        const nowStr = formatNowTime(snapshot.generatedAt);
+        changeLog.textContent = "[실시간 스냅샷 " + nowStr + "] 로컬 브리지 상태 동기화 완료 (" + snapshot.agents.length + "명)";
+      }
+
       /* =========================================================
-       * Stage 3 Event Motion Engine
-       * - Max 2 concurrent active motions
-       * - FIFO queue with per-agent deduplication (keeps latest)
-       * - Queue size cap (MAX_QUEUE_SIZE = 12)
-       * - Clean reset/pause/visibility teardown
+       * Stage 3 Event Motion Engine (preserved intact)
        * ========================================================= */
       const MotionEngine = (function () {
         const MAX_CONCURRENT = 2;
         const MAX_QUEUE_SIZE = 12;
 
-        // activeMap: agentId -> { agentName, cleanup }
         const activeMap = new Map();
-        // fifoQueue: Array<{ id, status, task }>
         const fifoQueue = [];
 
         function updateTelemetry() {
@@ -1620,7 +1701,6 @@
             return;
           }
 
-          // Respect prefers-reduced-motion: update state immediately, no motion
           if (prefersReducedMotion()) {
             updateTelemetry();
             drain();
@@ -1640,7 +1720,7 @@
           const pop = card.querySelector(".motion-pop");
 
           card.classList.add("is-moving");
-          void avatar.offsetWidth; // ensure fresh one-shot playback
+          void avatar.offsetWidth;
           avatar.classList.add(meta.motionClass);
 
           if (meta.popText && pop) {
@@ -1668,7 +1748,6 @@
           }
 
           avatar.addEventListener("animationend", onAnimEnd);
-          // Safety fallback slightly longer than CSS duration in case animationend is skipped
           fallbackTimer = setTimeout(function () {
             finishActive(agent.id);
           }, meta.durationMs + 180);
@@ -1682,7 +1761,6 @@
 
         function drain() {
           while (activeMap.size < MAX_CONCURRENT && fifoQueue.length > 0) {
-            // Find the first queued item whose agent is NOT currently active
             const nextIdx = fifoQueue.findIndex(function (ev) { return !activeMap.has(ev.id); });
             if (nextIdx === -1) break;
             const nextEvent = fifoQueue.splice(nextIdx, 1)[0];
@@ -1693,26 +1771,20 @@
 
         function enqueue(event) {
           if (!event || !event.id) return;
-
-          // If reduced motion is enabled, apply immediately without queuing
           if (prefersReducedMotion()) {
             commitAgentEventToDOM(event);
             updateTelemetry();
             return;
           }
-
-          // Deduplicate in queue: if same agent already queued, merge/replace with latest event
           const existingIdx = fifoQueue.findIndex(function (item) { return item.id === event.id; });
           if (existingIdx !== -1) {
             fifoQueue[existingIdx] = Object.assign({}, event);
           } else {
-            // Enforce queue length cap
             if (fifoQueue.length >= MAX_QUEUE_SIZE) {
               fifoQueue.shift();
             }
             fifoQueue.push(Object.assign({}, event));
           }
-
           drain();
         }
 
@@ -1739,9 +1811,7 @@
 
         function clearAll() {
           fifoQueue.length = 0;
-          activeMap.forEach(function (entry) {
-            entry.cleanup();
-          });
+          activeMap.forEach(function (entry) { entry.cleanup(); });
           activeMap.clear();
           updateTelemetry();
         }
@@ -1754,6 +1824,211 @@
         };
       })();
 
+      /* =========================================================
+       * Stage 4 Local Bridge SSE Client
+       * - Loopback 127.0.0.1:8790/events ONLY
+       * - Exponential backoff (1s -> 2s -> 4s ... max 30s + jitter)
+       * - 35s heartbeat watchdog
+       * - Clear mock fallback when disconnected
+       * ========================================================= */
+      const BridgeClient = (function () {
+        let es = null;
+        let wantConnected = false;
+        let attemptCount = 0;
+        let reconnectTimer = null;
+        let heartbeatWatchdog = null;
+        let lastEventId = null;
+
+        function setConnectionBadge(cssClass, text, stateDesc) {
+          connBadge.className = "conn-badge " + cssClass;
+          connBadge.textContent = text;
+          if (stateDesc) {
+            simStateBadge.textContent = stateDesc;
+          }
+        }
+
+        function clearTimers() {
+          if (reconnectTimer !== null) {
+            clearTimeout(reconnectTimer);
+            reconnectTimer = null;
+          }
+          if (heartbeatWatchdog !== null) {
+            clearTimeout(heartbeatWatchdog);
+            heartbeatWatchdog = null;
+          }
+        }
+
+        function closeSocketOnly() {
+          if (es) {
+            try { es.close(); } catch { /* ignore */ }
+            es = null;
+          }
+        }
+
+        function resetHeartbeatWatchdog() {
+          if (heartbeatWatchdog !== null) {
+            clearTimeout(heartbeatWatchdog);
+          }
+          heartbeatWatchdog = setTimeout(function () {
+            // No heartbeat/event received for 35s -> force reconnect
+            closeSocketOnly();
+            isBridgeLive = false;
+            scheduleReconnect("하트비트 시간 초과(35초)");
+          }, HEARTBEAT_TIMEOUT_MS);
+        }
+
+        function computeBackoffMs(attempt) {
+          const exp = Math.min(BACKOFF_MAX_MS, BACKOFF_BASE_MS * Math.pow(2, Math.max(0, attempt - 1)));
+          const jitterFactor = 0.85 + Math.random() * 0.3; // ±15% jitter
+          return Math.round(Math.min(BACKOFF_MAX_MS, exp * jitterFactor));
+        }
+
+        function scheduleReconnect(reason) {
+          if (!wantConnected) return;
+          clearTimers();
+          isBridgeLive = false;
+          attemptCount += 1;
+
+          const delayMs = computeBackoffMs(attemptCount);
+          const delaySec = Math.max(1, Math.round(delayMs / 1000));
+
+          recentSourceNote.textContent = "브리지 연결 끊김 · 목업 폴백으로 동작 중 (실시간 아님)";
+
+          if (attemptCount >= 3) {
+            setConnectionBadge(
+              "conn-fallback",
+              "연결 실패 · 목업 폴백 (" + delaySec + "초 후 재시도 · " + attemptCount + "회)",
+              "목업 폴백 중 (" + reason + ")"
+            );
+          } else {
+            setConnectionBadge(
+              "conn-reconnecting",
+              "재연결 중 (" + delaySec + "초 후 · 시도 " + attemptCount + "회)",
+              "목업 폴백 중 · 브리지 재연결 대기"
+            );
+          }
+
+          if (selectedAgentId) {
+            const current = agents.find(function (a) { return a.id === selectedAgentId; });
+            if (current) updateDrawerContent(current);
+          }
+
+          changeLog.textContent = "브리지 연결 실패 (" + reason + ") · 목업 폴백 표시 중 (" + delaySec + "초 후 재연결 시도 #" + attemptCount + ")";
+
+          reconnectTimer = setTimeout(function () {
+            if (wantConnected) {
+              openConnection();
+            }
+          }, delayMs);
+        }
+
+        function openConnection() {
+          if (!isLoopbackBridgeUrl(BRIDGE_SSE_URL)) {
+            setConnectionBadge("conn-fallback", "연결 실패 · 목업 폴백", "허용되지 않은 브리지 주소 차단됨");
+            return;
+          }
+
+          clearTimers();
+          closeSocketOnly();
+
+          const urlWithLastId = lastEventId
+            ? BRIDGE_SSE_URL + "?lastEventId=" + encodeURIComponent(String(lastEventId))
+            : BRIDGE_SSE_URL;
+
+          setConnectionBadge("conn-connecting", "브리지 연결 중", "127.0.0.1:8790 SSE 연결 시도 중");
+          bridgeConnectBtn.disabled = true;
+          bridgeDisconnectBtn.disabled = false;
+
+          try {
+            es = new EventSource(urlWithLastId);
+          } catch {
+            scheduleReconnect("EventSource 생성 실패");
+            return;
+          }
+
+          es.addEventListener("open", function () {
+            attemptCount = 0;
+            isBridgeLive = true;
+            // Automatically stop mock simulator in live mode
+            if (isSimRunning) {
+              pauseSimulator("실시간 브리지 연결로 목업 시뮬레이터 자동 정지");
+            }
+            setConnectionBadge("conn-live", "연결됨(실시간)", "데이터 소스: 로컬 브리지 실시간 (127.0.0.1:8790)");
+            recentSourceNote.textContent = "로컬 브리지 실시간 '완료' 수신 시 맨 위에 자동 추가 · 항상 최신 3건 유지";
+            resetHeartbeatWatchdog();
+            if (selectedAgentId) {
+              const current = agents.find(function (a) { return a.id === selectedAgentId; });
+              if (current) updateDrawerContent(current);
+            }
+          });
+
+          es.addEventListener("snapshot", function (e) {
+            resetHeartbeatWatchdog();
+            if (e.lastEventId) lastEventId = e.lastEventId;
+            try {
+              const payload = JSON.parse(e.data);
+              applyBridgeSnapshot(payload);
+            } catch {
+              // ignore malformed payload
+            }
+          });
+
+          es.addEventListener("status", function (e) {
+            resetHeartbeatWatchdog();
+            if (e.lastEventId) lastEventId = e.lastEventId;
+            try {
+              const payload = JSON.parse(e.data);
+              if (payload && payload.agent && payload.agent.id) {
+                MotionEngine.enqueue(payload.agent);
+              }
+            } catch {
+              // ignore malformed payload
+            }
+          });
+
+          es.addEventListener("heartbeat", function () {
+            resetHeartbeatWatchdog();
+          });
+
+          es.onerror = function () {
+            closeSocketOnly();
+            scheduleReconnect("브리지 응답 없음");
+          };
+        }
+
+        function connect() {
+          wantConnected = true;
+          attemptCount = 0;
+          openConnection();
+        }
+
+        function disconnect(manualReason) {
+          wantConnected = false;
+          attemptCount = 0;
+          isBridgeLive = false;
+          clearTimers();
+          closeSocketOnly();
+          bridgeConnectBtn.disabled = false;
+          bridgeDisconnectBtn.disabled = true;
+          setConnectionBadge("conn-mock", "목업 모드", manualReason || "데이터 소스: 목업 모드");
+          recentSourceNote.textContent = "이벤트 엔진에서 '완료' 실행 시 맨 위에 자동 추가 · 항상 최신 3건 유지 (목업 모드)";
+          if (selectedAgentId) {
+            const current = agents.find(function (a) { return a.id === selectedAgentId; });
+            if (current) updateDrawerContent(current);
+          }
+          changeLog.textContent = "로컬 브리지 연결 해제 · 목업 모드로 전환되었습니다";
+        }
+
+        return {
+          connect: connect,
+          disconnect: disconnect,
+          isActive: function () { return wantConnected; }
+        };
+      })();
+
+      /* =========================================================
+       * Mock Simulator Controls
+       * ========================================================= */
       function runNextScenarioStep() {
         const step = MOCK_SCENARIO[scenarioIndex];
         scenarioIndex = (scenarioIndex + 1) % MOCK_SCENARIO.length;
@@ -1761,22 +2036,30 @@
       }
 
       function updateSimulatorUI(customBadgeText) {
-        if (isRunning) {
+        if (isSimRunning) {
           simToggleBtn.textContent = "⏸ 일시정지";
           simToggleBtn.classList.add("is-running");
           simToggleBtn.setAttribute("aria-pressed", "true");
-          simStateBadge.textContent = customBadgeText || "목업 시뮬레이터: 실행 중 (3초 간격)";
+          if (!isBridgeLive) {
+            simStateBadge.textContent = customBadgeText || "목업 시뮬레이터: 실행 중 (3초 간격)";
+          }
         } else {
-          simToggleBtn.textContent = "▶ 시뮬레이터 시작";
+          simToggleBtn.textContent = "▶ 목업 시작";
           simToggleBtn.classList.remove("is-running");
           simToggleBtn.setAttribute("aria-pressed", "false");
-          simStateBadge.textContent = customBadgeText || "목업 시뮬레이터: 일시정지됨";
+          if (!isBridgeLive) {
+            simStateBadge.textContent = customBadgeText || "데이터 소스: 목업 모드";
+          }
         }
       }
 
       function startSimulator() {
-        if (isRunning) return;
-        isRunning = true;
+        if (isBridgeLive) {
+          changeLog.textContent = "실시간 브리지 연결 중에는 목업 시뮬레이터를 실행할 수 없습니다 (연결 해제 후 사용)";
+          return;
+        }
+        if (isSimRunning) return;
+        isSimRunning = true;
         updateSimulatorUI();
         simTimerId = setInterval(runNextScenarioStep, 3000);
       }
@@ -1786,13 +2069,16 @@
           clearInterval(simTimerId);
           simTimerId = null;
         }
-        isRunning = false;
+        isSimRunning = false;
         MotionEngine.clearAll();
         updateSimulatorUI(reasonText || "목업 시뮬레이터: 일시정지됨 (큐 비움)");
       }
 
       function resetSimulator() {
-        pauseSimulator("목업 시뮬레이터: 대기 중 (초기화 완료)");
+        if (BridgeClient.isActive()) {
+          BridgeClient.disconnect("초기화 · 목업 모드로 복귀");
+        }
+        pauseSimulator("데이터 소스: 목업 모드 (초기화 완료)");
         cloneInitialState();
         renderAllCards();
         updateSummaryCounts();
@@ -1806,8 +2092,16 @@
       }
 
       // Event listeners
+      bridgeConnectBtn.addEventListener("click", function () {
+        BridgeClient.connect();
+      });
+
+      bridgeDisconnectBtn.addEventListener("click", function () {
+        BridgeClient.disconnect("수동 연결 해제 · 목업 모드");
+      });
+
       simToggleBtn.addEventListener("click", function () {
-        if (isRunning) {
+        if (isSimRunning) {
           pauseSimulator();
         } else {
           startSimulator();
@@ -1835,10 +2129,9 @@
         }
       });
 
-      // Automatically pause simulator & stop motion engine when tab/page is hidden
       document.addEventListener("visibilitychange", function () {
         if (document.hidden) {
-          if (isRunning) {
+          if (isSimRunning) {
             pauseSimulator("목업 시뮬레이터: 탭 숨김으로 자동 일시정지");
           } else {
             MotionEngine.clearAll();

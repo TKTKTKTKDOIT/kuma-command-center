@@ -1,0 +1,14 @@
+# Local bridge configs and runtime status files (never commit local paths or runtime data)
+bridge/bridge.local.json
+bridge/status.local.json
+bridge/openclaw.status.json
+bridge/hermes.status.json
+*.local.json
+
+# Environment and secret files
+.env
+.env.*
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db

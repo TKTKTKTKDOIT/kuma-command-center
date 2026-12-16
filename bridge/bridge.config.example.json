@@ -1,0 +1,6 @@
+{
+  "port": 8790,
+  "pollIntervalMs": 1500,
+  "openclawStatusFile": "/path/to/local/openclaw-status.json",
+  "hermesStatusFile": "/path/to/local/hermes-status.json"
+}
