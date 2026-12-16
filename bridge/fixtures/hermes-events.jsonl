@@ -1,0 +1,4 @@
+{"id":"hermes-1","phase":"running","activity":"JSONL 1차 수집 시작","model":"qwen3:8b","timestamp":"2026-12-16T08:03:00Z"}
+{"id":"hermes-1","phase":"finished","activity":"JSONL 최종 요약 완료","model":"qwen3:8b","timestamp":"2026-12-16T08:04:00Z","token":"DUMMY_JSONL_TOKEN"}
+{"id":"hermes-5","phase":"pending","activity":"품질 검수 대기열 등록","model":"qwen3:8b"}
+{"id":"hermes-6","phase":"busy","activity":"부분 쓰기 직전 깨진 라인 테스트

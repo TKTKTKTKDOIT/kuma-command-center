@@ -53,8 +53,15 @@ if ! command -v node >/dev/null 2>&1; then
 fi
 
 BRIDGE_ARGS=("${SCRIPT_DIR}/bridge/bridge.mjs")
-if [ -f "${SCRIPT_DIR}/bridge/bridge.local.json" ] || [ -n "${KUMA_STATUS_FILE:-}" ] || [ -n "${KUMA_OPENCLAW_STATUS_FILE:-}" ] || [ -n "${KUMA_HERMES_STATUS_FILE:-}" ]; then
-  echo "[kuma] 로컬 설정을 감지했습니다. 파일 어댑터 모드로 브리지를 시작합니다 (127.0.0.1:8790)."
+if [ -f "${SCRIPT_DIR}/bridge/bridge.local.json" ] \
+  || [ -n "${KUMA_STATUS_FILE:-}" ] \
+  || [ -n "${KUMA_OPENCLAW_STATUS_FILE:-}" ] \
+  || [ -n "${KUMA_HERMES_STATUS_FILE:-}" ] \
+  || [ -n "${KUMA_OPENCLAW_URL:-}" ] \
+  || [ -n "${KUMA_HERMES_URL:-}" ] \
+  || [ -n "${KUMA_OPENCLAW_CLI_BIN:-}" ] \
+  || [ -n "${KUMA_HERMES_CLI_BIN:-}" ]; then
+  echo "[kuma] 로컬 소스 설정을 감지했습니다. 실제 어댑터 모드로 브리지를 시작합니다 (127.0.0.1:8790)."
 else
   BRIDGE_ARGS+=("--mock")
   echo "[kuma] 로컬 설정이 없어 기본 목업 모드(--mock)로 브리지를 시작합니다 (127.0.0.1:8790)."

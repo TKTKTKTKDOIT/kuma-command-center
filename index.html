@@ -203,6 +203,8 @@ let scenarioIndex = 0;
 let simTimerId = null;
 let isSimRunning = false;
 let isBridgeLive = false;
+let bridgeSourceState = "stopped";
+let bridgeAdapters = null;
 let isBackgroundPaused = false;
 let wasSimRunningBeforeBg = false;
 let pendingBgSync = false;
@@ -487,12 +489,30 @@ recentList.appendChild(frag);
 function updateDrawerContent(agent) {
 if (!agent) return;
 const meta = STATUS_META[agent.status] || STATUS_META.idle;
+const teamAdapter = bridgeAdapters && bridgeAdapters[agent.team] ? bridgeAdapters[agent.team] : null;
+const isRealSource = isBridgeLive && teamAdapter && teamAdapter.sourceType !== "mock" && teamAdapter.sourceType !== "none" && teamAdapter.connected;
 drawerAvatar.textContent = agent.emoji;
 drawerAgentName.textContent = agent.name;
 drawerTeamRole.textContent = (TEAM_LABELS[agent.team] || agent.team) + " 팀 · " + agent.role;
-detailStatusHeading.textContent = isBridgeLive ? "에이전트 현황 (로컬 브리지 실시간)" : "에이전트 현황 (목업)";
-detailModelHeading.textContent = isBridgeLive ? "모델 상세 (브리지 수신값)" : "모델 상세 (목업/플레이스홀더)";
-detailSource.textContent = isBridgeLive ? "로컬 브리지 (127.0.0.1:8790 SSE)" : "목업 모드 (로컬 브리지 미연결)";
+if (!isBridgeLive) {
+detailStatusHeading.textContent = "에이전트 현황 (목업)";
+detailModelHeading.textContent = "모델 상세 (목업/플레이스홀더)";
+detailSource.textContent = "목업 모드 (로컬 브리지 미연결)";
+} else if (isRealSource) {
+const staleTag = teamAdapter.stale ? " · stale" : "";
+detailStatusHeading.textContent = "에이전트 현황 (실제 소스" + staleTag + ")";
+detailModelHeading.textContent = "모델 상세 (실제 소스 수신값)";
+detailSource.textContent = "실제 어댑터 (" + teamAdapter.sourceType.toUpperCase() + staleTag + ")";
+} else if (teamAdapter && teamAdapter.sourceType === "mock") {
+detailStatusHeading.textContent = "에이전트 현황 (브리지 목업)";
+detailModelHeading.textContent = "모델 상세 (브리지 목업)";
+detailSource.textContent = "로컬 브리지 --mock (실제 소스 아님)";
+} else {
+const errTag = teamAdapter && teamAdapter.lastError ? " · " + teamAdapter.lastError : "";
+detailStatusHeading.textContent = "에이전트 현황 (소스 미연결)";
+detailModelHeading.textContent = "모델 상세 (소스 미연결)";
+detailSource.textContent = "소스 미연결 (" + (teamAdapter ? teamAdapter.sourceType : "none") + errTag + ")";
+}
 detailName.textContent = agent.name;
 detailTeam.textContent = TEAM_LABELS[agent.team] || agent.team;
 detailRole.textContent = agent.role;
@@ -502,19 +522,31 @@ detailStatus.innerHTML =
 '<span>' + meta.label + '</span>' +
 '</span>';
 detailTask.textContent = agent.task;
-detailUpdated.textContent = agent.updatedAt;
-if (isBridgeLive) {
+detailUpdated.textContent = agent.updatedAt || "상태 없음";
+if (isRealSource) {
 detailModelName.textContent = agent.model ? agent.model : "연동 후 확인";
-detailProvider.textContent = "연동 후 확인";
+detailProvider.textContent = "로컬 어댑터 (" + teamAdapter.sourceType + ")";
 detailContext.textContent = "연동 후 확인";
 detailNotice.innerHTML =
-"※ <strong>로컬 브리지 실시간 연결 중</strong>입니다. 브리지 화이트리스트를 통과한 <code>model</code> 값을 표시하며, 미제공 항목은 '연동 후 확인'으로 표기됩니다.";
+"※ <strong>실제 로컬 어댑터(" + teamAdapter.sourceType + ")</strong>에서 화이트리스트 정제를 거쳐 수신한 상태입니다. 미제공 항목은 '연동 후 확인'으로 표기됩니다.";
+} else if (isBridgeLive && teamAdapter && teamAdapter.sourceType === "mock") {
+detailModelName.textContent = agent.model ? (agent.model + " (브리지 목업)") : "연동 후 확인";
+detailProvider.textContent = "브리지 --mock (실제 런타임 아님)";
+detailContext.textContent = "연동 후 확인";
+detailNotice.innerHTML =
+"※ 로컬 브리지가 <strong>--mock 모드</strong>로 실행 중입니다. 실제 OpenClaw/Hermes 소스를 연결하면 실시간(실제 소스)로 전환됩니다.";
+} else if (isBridgeLive) {
+detailModelName.textContent = agent.model ? agent.model : "연동 후 확인";
+detailProvider.textContent = "소스 미연결";
+detailContext.textContent = "연동 후 확인";
+detailNotice.innerHTML =
+"※ 브리지는 연결되었으나 해당 팀의 <strong>실제 소스가 미연결</strong> 상태입니다. <code>bridge/bridge.local.json</code> 또는 환경변수로 소스를 지정하세요.";
 } else {
 detailModelName.textContent = agent.model ? (agent.model + " (플레이스홀더)") : "연동 후 확인";
 detailProvider.textContent = "연동 후 확인 (목업)";
 detailContext.textContent = "연동 후 확인 (목업)";
 detailNotice.innerHTML =
-"※ 현재 <strong>목업/폴백 상태</strong>입니다. 로컬 브리지(<code>127.0.0.1:8790</code>)에 연결하면 브리지에서 수신한 실제 <code>model</code> 값이 반영됩니다.";
+"※ 현재 <strong>목업/폴백 상태</strong>입니다. 로컬 브리지(<code>127.0.0.1:8790</code>)에 연결하면 실제 어댑터 상태가 반영됩니다.";
 }
 detailMemo.textContent = agent.memo || "연동 후 확인";
 }
@@ -889,11 +921,35 @@ resetHeartbeatWatchdog();
 RenderScheduler.markDrawer();
 syncOneClickButton();
 });
+function syncBridgeSourceBadge(sourceState, adapters) {
+if (sourceState) bridgeSourceState = sourceState;
+if (adapters) bridgeAdapters = adapters;
+if (!isBridgeLive || isBackgroundPaused) return;
+if (bridgeSourceState === "live") {
+setConnectionBadge("conn-live", "실시간 (실제 소스)", "현재 모드: 실시간 · 실제 어댑터 연결");
+recentSourceNote.textContent = "실제 어댑터에서 '완료' 수신 시 맨 위에 자동 추가 · 최신 3건 유지";
+} else if (bridgeSourceState === "partial") {
+setConnectionBadge("conn-live", "실시간 (일부 소스)", "현재 모드: 실시간 · 일부 어댑터만 연결됨");
+recentSourceNote.textContent = "연결된 어댑터에서 '완료' 수신 시 맨 위에 자동 추가 · 최신 3건 유지";
+} else if (bridgeSourceState === "stale") {
+setConnectionBadge("conn-reconnecting", "연결됨 · 오래됨(stale)", "경고: 소스 갱신이 지연되어 오래된 상태 표시 중");
+recentSourceNote.textContent = "일부 소스가 stale 상태입니다 · 최신 갱신 대기 중";
+} else if (bridgeSourceState === "disconnected") {
+setConnectionBadge("conn-fallback", "소스 미연결", "브리지 연결됨 · OpenClaw/Hermes 실제 소스 미연결");
+recentSourceNote.textContent = "브리지에 실제 소스가 연결되지 않아 대기 상태 표시 중";
+} else if (bridgeSourceState === "mock") {
+setConnectionBadge("conn-mock", "브리지 목업 (실제 아님)", "현재 모드: 로컬 브리지 --mock (테스트용)");
+recentSourceNote.textContent = "브리지 --mock '완료' 수신 시 맨 위에 자동 추가 · 최신 3건 유지";
+} else {
+setConnectionBadge("conn-live", "연결됨(실시간)", "현재 모드: 실시간 (127.0.0.1:8790)");
+}
+}
 es.addEventListener("snapshot", function (e) {
 resetHeartbeatWatchdog();
 if (e.lastEventId) lastEventId = e.lastEventId;
 try {
 const payload = JSON.parse(e.data);
+syncBridgeSourceBadge(payload.sourceState, payload.adapters);
 applyBridgeSnapshot(payload);
 if (isBackgroundPaused) pendingBgSync = true;
 } catch { /* ignore */ }
@@ -903,13 +959,18 @@ resetHeartbeatWatchdog();
 if (e.lastEventId) lastEventId = e.lastEventId;
 try {
 const payload = JSON.parse(e.data);
+syncBridgeSourceBadge(payload.sourceState, payload.adapters);
 if (payload && payload.agent && payload.agent.id) {
 MotionEngine.enqueue(payload.agent);
 }
 } catch { /* ignore */ }
 });
-es.addEventListener("heartbeat", function () {
+es.addEventListener("heartbeat", function (e) {
 resetHeartbeatWatchdog();
+try {
+const payload = JSON.parse(e.data);
+syncBridgeSourceBadge(payload.sourceState, payload.adapters);
+} catch { /* ignore */ }
 });
 es.onerror = function () {
 closeSocketOnly();

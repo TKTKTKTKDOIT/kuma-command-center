@@ -1,0 +1,25 @@
+{
+  "hermes-1": {
+    "agentName": "Hermes-1",
+    "phase": "active",
+    "activity": "시즌 메뉴 가격 동향 리서치 진행",
+    "modelName": "qwen3:8b",
+    "lastSeen": "2026-12-16T08:02:00Z",
+    "secretKey": "DUMMY_HERMES_SECRET_TEST_ONLY"
+  },
+  "hermes-2": {
+    "phase": "failed",
+    "activity": "일일 마감 배치 변환 실패",
+    "model": "qwen3:8b"
+  },
+  "hermes-3": {
+    "phase": "success",
+    "activity": "주간 피크 시간대 집계 완료",
+    "model": "qwen3:8b"
+  },
+  "hermes-4": {
+    "phase": "unknown_mystery_state",
+    "activity": "알 수 없는 상태는 idle로 매핑되어야 함",
+    "model": ""
+  }
+}

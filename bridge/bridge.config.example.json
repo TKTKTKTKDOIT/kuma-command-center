@@ -1,6 +1,33 @@
 {
   "port": 8790,
   "pollIntervalMs": 1500,
-  "openclawStatusFile": "/path/to/local/openclaw-status.json",
-  "hermesStatusFile": "/path/to/local/hermes-status.json"
+  "staleAfterMs": 60000,
+  "timeoutMs": 3000,
+  "openclaw": {
+    "http": {
+      "url": "http://127.0.0.1:9001/api/agents/status",
+      "authTokenEnv": "OPENCLAW_LOCAL_TOKEN",
+      "authHeaderName": "Authorization",
+      "authScheme": "Bearer"
+    },
+    "file": {
+      "path": "/path/to/local/openclaw-status.json"
+    },
+    "cli": {
+      "bin": "/usr/local/bin/openclaw-cli",
+      "args": ["status", "--json"]
+    }
+  },
+  "hermes": {
+    "http": {
+      "url": "http://127.0.0.1:9002/status"
+    },
+    "file": {
+      "path": "/path/to/local/hermes-events.jsonl"
+    },
+    "cli": {
+      "bin": "/usr/local/bin/hermes-cli",
+      "args": ["agents", "list", "--format=json"]
+    }
+  }
 }

@@ -1,0 +1,47 @@
+{
+  "agents": [
+    {
+      "id": "openclaw-1",
+      "agentName": "OpenClaw-1",
+      "job": "기획",
+      "state": "running",
+      "currentTask": "2분기 매장 자동화 기획안 작성 중",
+      "modelName": "qwen3:8b",
+      "lastSeen": "2026-12-16T08:00:00Z",
+      "secret": "DUMMY_SECRET_TEST_ONLY",
+      "apiKey": "DUMMY_API_KEY_TEST_ONLY",
+      "token": "DUMMY_TOKEN_TEST_ONLY"
+    },
+    {
+      "id": "openclaw-2",
+      "name": "OpenClaw-2",
+      "role": "개발",
+      "state": "completed",
+      "title": "어댑터 정규화 모듈 구현 완료",
+      "model": "qwen3:14b",
+      "timestamp": "2026-12-16T08:01:00Z",
+      "authorization": "Bearer DUMMY_AUTH_TEST_ONLY"
+    },
+    {
+      "id": "openclaw-3",
+      "name": "OpenClaw-3",
+      "state": "queued",
+      "activity": "다음 UI 점검 요청 대기",
+      "model": "qwen3:8b"
+    },
+    {
+      "id": "openclaw-4",
+      "name": "OpenClaw-4",
+      "state": "crashed",
+      "currentTask": "샘플 파싱 예외 재현 확인",
+      "model": "qwen3:8b",
+      "password": "DUMMY_PASSWORD_TEST_ONLY"
+    },
+    {
+      "id": "openclaw-99",
+      "name": "Extra-Rogue-Agent",
+      "state": "running",
+      "currentTask": "로스터 외 에이전트는 무시되어야 함"
+    }
+  ]
+}
