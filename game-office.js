@@ -1,7 +1,7 @@
-/* Kuma Command Center 3D arcade building
-   - Kuma bear logo arcade cabinet, warm cream/brown/orange mood.
+/* Kuma Command Center 3-floor office view (Kuma App edition)
+   - Warm cream, brown, and orange Kuma App palette with custom bear logo.
    - 1F OpenClaw (5), 2F Hermes (6), 3F rooftop garden for waiting/rest.
-   - Strong perspective/depth/shadows, glass, slabs, elevator, marquee lights.
+   - Clean depth, soft wood slabs, glass elevator, zero arcade scanlines/neon.
    - Diverse human characters mirror real name/model/status from cards.
    - Typing, meeting with speech bubbles, rest, walk, done jump, error.
    - Status change moves floors/zones, max 2 moving at once. Lightweight. */
@@ -9,141 +9,124 @@
   'use strict';
   if (window.__kumaGameOffice) return;
   window.__kumaGameOffice = true;
+  var BEAR_LOGO_SRC = './icons/kuma-bear-logo.svg';
   var PEOPLE = {
-    'OpenClaw-1': { face: '👩🏻', shirt: '#e8590c' },
-    'OpenClaw-2': { face: '👨🏽', shirt: '#1971c2' },
-    'OpenClaw-3': { face: '👩🏾', shirt: '#d6336c' },
+    'OpenClaw-1': { face: '👩🏻', shirt: '#e86a1e' },
+    'OpenClaw-2': { face: '👨🏽', shirt: '#7c4d2b' },
+    'OpenClaw-3': { face: '👩🏾', shirt: '#d97724' },
     'OpenClaw-4': { face: '👨🏻', shirt: '#2f9e44' },
-    'OpenClaw-5': { face: '👩🏽', shirt: '#7048e8' },
+    'OpenClaw-5': { face: '👩🏽', shirt: '#b85d19' },
     'Hermes-1': { face: '👨🏾', shirt: '#0ca678' },
     'Hermes-2': { face: '👩🏻', shirt: '#f08c00' },
-    'Hermes-3': { face: '👨🏻', shirt: '#e03131' },
-    'Hermes-4': { face: '👩🏽', shirt: '#1098ad' },
-    'Hermes-5': { face: '👨🏽', shirt: '#862e9c' },
-    'Hermes-6': { face: '👩🏾', shirt: '#5f3dc4' }
+    'Hermes-3': { face: '👨🏻', shirt: '#c95212' },
+    'Hermes-4': { face: '👩🏽', shirt: '#2b7a78' },
+    'Hermes-5': { face: '👨🏽', shirt: '#8d5b4c' },
+    'Hermes-6': { face: '👩🏾', shirt: '#e86a1e' }
   };
-  var PHRASES = ['💬 회의 중', '💬 …', '💡 아이디어!', '✅ 확인했어요'];
+  var PHRASES = ['💬 회의 중', '💬 진행 공유', '💡 아이디어!', '✅ 확인했어요'];
   var style = document.createElement('style');
   style.textContent =
-    '#gameOffice{position:relative;margin:14px 0;border:6px solid #4a2c10;border-radius:30px;overflow:hidden;' +
-    'background:linear-gradient(#8fd3ff 0 14%,#ffe9c4 55%,#f2c98a 100%);' +
-    'box-shadow:0 22px 44px rgba(74,44,16,.45),inset 0 0 0 4px rgba(255,233,196,.75),' +
-    'inset 0 0 60px rgba(74,44,16,.28)}' +
-    '#gameOffice .go-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;' +
-    'padding:12px 16px;background:linear-gradient(#7c4a1e,#5b3a12 70%,#4a2c10);color:#ffe9c4;' +
-    'border-bottom:4px solid #ffb454;box-shadow:inset 0 -8px 16px rgba(0,0,0,.35)}' +
+    '#gameOffice{position:relative;margin:0;border:2px solid #7c4d2b;border-radius:22px;overflow:hidden;' +
+    'background:#fffdf8;box-shadow:0 8px 24px rgba(94,53,27,.09)}' +
+    '#gameOffice::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;z-index:3;' +
+    'background:linear-gradient(90deg,#7c4d2b,#e86a1e 55%,#f59a45)}' +
+    '#gameOffice .go-head{display:flex;justify-content:space-between;align-items:center;gap:10px 14px;flex-wrap:wrap;' +
+    'padding:14px 18px 12px;background:linear-gradient(180deg,#fffdf8 0%,#f8efdf 100%);color:#3a2416;' +
+    'border-bottom:1.5px solid #e6d5bc}' +
     '#gameOffice .go-brand{display:flex;align-items:center;gap:12px}' +
-    '#gameOffice .go-logo{display:flex;align-items:center;justify-content:center;width:54px;height:54px;' +
-    'font-size:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3d6,#f2c98a 70%);' +
-    'border:3px solid #ffb454;box-shadow:0 0 0 3px #4a2c10,0 0 18px rgba(255,180,84,.85),' +
-    '0 6px 12px rgba(0,0,0,.4)}' +
-    '#gameOffice .go-title{font-size:21px;font-weight:900;letter-spacing:1px;' +
-    'text-shadow:2px 2px 0 #b3541e,4px 4px 0 rgba(0,0,0,.35)}' +
-    '#gameOffice .go-title small{display:block;font-size:12px;letter-spacing:2px;color:#ffd8a8;' +
-    'text-shadow:1px 1px 0 rgba(0,0,0,.5)}' +
-    '#gameOffice .go-legend{font-size:13px;font-weight:800;background:rgba(0,0,0,.32);' +
-    'padding:6px 12px;border-radius:999px;border:2px solid rgba(255,180,84,.7)}' +
-    '#gameOffice .go-lights{height:16px;background-color:#4a2c10;' +
-    'background-image:radial-gradient(circle,#ffe066 0 4px,rgba(255,224,102,0) 5px),' +
-    'radial-gradient(circle,#ff922b 0 4px,rgba(255,146,43,0) 5px);' +
-    'background-size:44px 16px;background-position:6px 0,28px 0;' +
-    'animation:goBlink .9s steps(2,start) infinite}' +
-    '#gameScene{position:relative;height:690px;perspective:1000px;' +
-    'background:radial-gradient(circle at 88% 7%,rgba(255,224,102,.95) 0 34px,rgba(255,224,102,0) 72px),' +
-    'radial-gradient(ellipse 180px 42px at 16% 9%,rgba(255,255,255,.85),rgba(255,255,255,0) 70%),' +
-    'radial-gradient(ellipse 220px 48px at 72% 5%,rgba(255,255,255,.7),rgba(255,255,255,0) 70%)}' +
-    '#gameScene::before{content:"";position:absolute;inset:0;z-index:8;pointer-events:none;' +
-    'background:repeating-linear-gradient(rgba(74,44,16,.055) 0 2px,transparent 2px 5px);' +
-    'box-shadow:inset 0 0 90px rgba(74,44,16,.4)}' +
-    '#gameScene::after{content:"";position:absolute;left:0;right:0;bottom:0;height:48px;' +
-    'background:repeating-linear-gradient(90deg,rgba(255,180,84,.4) 0 2px,transparent 2px 48px),' +
-    'repeating-linear-gradient(rgba(255,180,84,.32) 0 2px,transparent 2px 15px),' +
-    'linear-gradient(#a9743f,#5b3a12);border-top:4px solid #ffb454;' +
-    'box-shadow:0 -10px 24px rgba(74,44,16,.4)}' +
-    '.go-building{position:absolute;left:12%;right:12%;top:3%;bottom:4%;z-index:1;' +
-    'transform:rotateX(3deg) rotateY(-5deg);transform-origin:50% 100%;' +
-    'border:5px solid #6b421c;border-radius:18px 18px 12px 12px;overflow:hidden;' +
-    'box-shadow:24px 14px 0 #a9743f,48px 28px 0 rgba(140,90,45,.5),' +
-    '72px 62px 70px rgba(74,44,16,.45),0 0 0 3px rgba(255,180,84,.55),' +
-    '0 0 38px rgba(255,150,50,.5)}' +
-    '.go-floor{position:absolute;left:0;right:0;height:33.34%;border-top:6px solid #ffb454;' +
-    'box-shadow:inset 0 18px 24px rgba(255,255,255,.5),inset 0 -26px 30px rgba(122,74,30,.28),' +
-    'inset 14px 0 26px rgba(122,74,30,.18),inset -18px 0 30px rgba(74,44,16,.25)}' +
-    '.go-floor.f3{top:0;border-top:14px solid #7c4a1e;' +
-    'background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.4) 50%,transparent 58%),' +
-    'linear-gradient(#d9f9d0,#9be98d 62%,#5fcf72)}' +
-    '.go-floor.f3::before{content:"";position:absolute;left:0;right:0;top:0;height:18px;' +
-    'background:repeating-linear-gradient(90deg,rgba(90,60,30,.65) 0 4px,transparent 4px 28px);' +
-    'border-bottom:4px solid rgba(90,60,30,.7)}' +
+    '#gameOffice .go-logo{display:flex;align-items:center;justify-content:center;width:44px;height:44px;' +
+    'border-radius:13px;background:#fffdf8;box-shadow:0 3px 10px rgba(94,53,27,.14);overflow:hidden;flex-shrink:0}' +
+    '#gameOffice .go-logo img{display:block;width:100%;height:100%;object-fit:contain}' +
+    '#gameOffice .go-title{font-size:1.05rem;font-weight:900;letter-spacing:-0.01em;color:#3a2416;line-height:1.2}' +
+    '#gameOffice .go-title small{display:block;margin-top:2px;font-size:0.75rem;font-weight:700;' +
+    'letter-spacing:0;color:#6f4e37}' +
+    '#gameOffice .go-legend{font-size:0.78rem;font-weight:700;color:#6f4e37;background:#fff5eb;' +
+    'padding:6px 12px;border-radius:999px;border:1.5px solid #f0c299}' +
+    '#gameOffice #goMoving{color:#c95212;font-weight:900}' +
+    '#gameOffice .go-stage-wrap{position:relative;overflow-x:auto;-webkit-overflow-scrolling:touch}' +
+    '#gameScene{position:relative;height:700px;min-width:100%;overflow:hidden;' +
+    'background:radial-gradient(circle at 88% 10%,rgba(245,154,69,.28) 0 42px,rgba(245,154,69,0) 90px),' +
+    'radial-gradient(ellipse 200px 44px at 16% 8%,rgba(255,253,248,.9),rgba(255,253,248,0) 70%),' +
+    'linear-gradient(180deg,#fdf7ec 0%,#f7ead4 62%,#f0dcbe 100%)}' +
+    '#gameScene::after{content:"";position:absolute;left:0;right:0;bottom:0;height:32px;' +
+    'background:linear-gradient(180deg,#c89563 0%,#9e6a3b 45%,#7c4d2b 100%);' +
+    'border-top:3px solid #e8a468}' +
+    '.go-building{position:absolute;left:4.5%;right:4.5%;top:2.5%;bottom:3.8%;z-index:1;' +
+    'border:2.5px solid #7c4d2b;border-radius:20px 20px 14px 14px;overflow:hidden;background:#fffdf8;' +
+    'box-shadow:10px 10px 0 rgba(182,135,92,.35),0 18px 34px rgba(94,53,27,.14)}' +
+    '.go-floor{position:absolute;left:0;right:0;height:33.34%;border-top:3px solid #d9b892;' +
+    'box-shadow:inset 0 10px 18px rgba(255,253,248,.55),inset 0 -16px 22px rgba(124,77,43,.1)}' +
+    '.go-floor.f3{top:0;border-top:0;' +
+    'background:linear-gradient(180deg,#f5f8ea 0%,#e9f2d6 66%,#d8e7be 100%)}' +
+    '.go-floor.f3::before{content:"";position:absolute;left:0;right:0;top:0;height:12px;' +
+    'background:repeating-linear-gradient(90deg,rgba(124,77,43,.45) 0 3px,transparent 3px 26px);' +
+    'border-bottom:2.5px solid rgba(124,77,43,.5)}' +
     '.go-floor.f2{top:33.33%;' +
-    'background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.55) 47%,transparent 56%),' +
-    'repeating-linear-gradient(90deg,rgba(110,165,210,.4) 0 3px,transparent 3px 88px),' +
-    'linear-gradient(#e8f6ff,#fff3d6 45%,#ffda9e)}' +
+    'background:repeating-linear-gradient(90deg,rgba(196,154,108,.18) 0 2px,transparent 2px 96px),' +
+    'linear-gradient(180deg,#fffdf8 0%,#fdf2e2 56%,#f8e4c8 100%)}' +
     '.go-floor.f1{top:66.66%;' +
-    'background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.5) 47%,transparent 56%),' +
-    'repeating-linear-gradient(90deg,rgba(110,165,210,.36) 0 3px,transparent 3px 88px),' +
-    'linear-gradient(#e2f2ff,#ffe8cc 45%,#ffd096)}' +
-    '.go-floor::after{content:"";position:absolute;left:0;right:0;bottom:0;height:20px;' +
-    'background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,0) 45%),' +
-    'repeating-linear-gradient(90deg,rgba(138,90,43,.45) 0 42px,rgba(255,255,255,.22) 42px 84px),' +
-    'linear-gradient(#d99a58,#a9743f);box-shadow:0 -5px 12px rgba(74,44,16,.35)}' +
-    '.go-floor-label{position:absolute;left:12px;top:10px;z-index:2;font-weight:900;color:#ffe9c4;' +
-    'background:linear-gradient(#7c4a1e,#5b3a12);padding:5px 12px;border-radius:999px;font-size:14px;' +
-    'border:2px solid #ffb454;box-shadow:3px 3px 0 rgba(74,44,16,.55),0 0 12px rgba(255,180,84,.45)}' +
-    '.go-sign{position:absolute;left:50%;top:24px;transform:translateX(-50%);z-index:2;' +
-    'font-weight:900;letter-spacing:3px;color:#ffe066;background:rgba(74,44,16,.88);' +
-    'padding:4px 16px;border-radius:999px;border:2px solid #ffb454;font-size:15px;white-space:nowrap;' +
-    'text-shadow:0 0 8px rgba(255,224,102,.95);box-shadow:0 0 18px rgba(255,180,84,.75);' +
-    'animation:goSign 1.6s ease-in-out infinite}' +
-    '.go-elevator{position:absolute;right:1.2%;top:1.5%;bottom:1.5%;width:52px;z-index:2;' +
-    'border:3px solid #6b421c;border-radius:10px;text-align:center;padding-top:8px;font-size:24px;' +
-    'background:linear-gradient(90deg,rgba(170,215,245,.92),rgba(245,252,255,.98) 48%,rgba(160,205,240,.92)),' +
-    'repeating-linear-gradient(rgba(90,60,30,.35) 0 3px,transparent 3px 33.3%);' +
-    'box-shadow:inset 0 0 0 3px rgba(255,255,255,.5),-8px 10px 18px rgba(74,44,16,.4),' +
-    '0 0 16px rgba(255,180,84,.55)}' +
-    '.go-elevator::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;' +
-    'background:rgba(90,60,30,.5)}' +
-    '.go-elevator span{display:block;font-size:11px;font-weight:900;color:#5b3a12;letter-spacing:2px}' +
-    '.go-decor{position:absolute;font-size:30px;z-index:1;pointer-events:none;' +
-    'filter:drop-shadow(0 7px 4px rgba(74,44,16,.35))}' +
-    '.go-table{position:absolute;left:33%;top:47%;width:24%;height:40px;z-index:1;border-radius:50%;' +
-    'background:radial-gradient(ellipse at 50% 32%,#f0c084,#b07a45 72%,#8a5a2b);' +
-    'border:3px solid #7c4a1e;box-shadow:0 16px 18px rgba(74,44,16,.4),' +
-    'inset 0 -9px 13px rgba(74,44,16,.4),0 0 0 3px rgba(255,180,84,.35);' +
-    'display:flex;align-items:center;justify-content:center}' +
-    '.go-table span{font-size:12px;font-weight:900;color:#fff8ec;text-shadow:0 1px 2px rgba(74,44,16,.85)}' +
-    '.go-char{position:absolute;width:92px;margin-left:-46px;text-align:center;cursor:pointer;z-index:5;' +
+    'background:repeating-linear-gradient(90deg,rgba(196,154,108,.16) 0 2px,transparent 2px 96px),' +
+    'linear-gradient(180deg,#fffcf6 0%,#faeedb 56%,#f3dcba 100%)}' +
+    '.go-floor::after{content:"";position:absolute;left:0;right:0;bottom:0;height:14px;' +
+    'background:repeating-linear-gradient(90deg,rgba(124,77,43,.22) 0 44px,rgba(255,253,248,.2) 44px 88px),' +
+    'linear-gradient(180deg,#deb482 0%,#b8834d 100%);border-top:1.5px solid rgba(255,253,248,.5)}' +
+    '.go-floor-label{position:absolute;left:10px;top:8px;z-index:2;font-weight:800;color:#fffdf8;' +
+    'padding:3px 11px;border-radius:999px;font-size:12px;letter-spacing:-0.01em;' +
+    'box-shadow:0 2px 6px rgba(94,53,27,.18)}' +
+    '.go-floor.f3 .go-floor-label{top:16px;background:#6f4e37}' +
+    '.go-floor.f2 .go-floor-label{background:#e86a1e}' +
+    '.go-floor.f1 .go-floor-label{background:#7c4d2b}' +
+    '.go-sign{position:absolute;left:50%;top:15px;transform:translateX(-50%);z-index:2;' +
+    'display:inline-flex;align-items:center;gap:6px;font-weight:900;letter-spacing:1.5px;color:#5e351b;' +
+    'background:#fffdf8;padding:3px 13px 3px 6px;border-radius:999px;border:2px solid #e86a1e;' +
+    'font-size:12px;white-space:nowrap;box-shadow:0 3px 10px rgba(94,53,27,.14)}' +
+    '.go-sign img{width:20px;height:20px;border-radius:6px;display:block}' +
+    '.go-elevator{position:absolute;right:1%;top:2%;bottom:2%;width:44px;z-index:2;' +
+    'border:2px solid #7c4d2b;border-radius:11px;text-align:center;padding-top:8px;font-size:20px;' +
+    'background:linear-gradient(90deg,#f5ead7,#fffdf8 50%,#efe0c6),' +
+    'repeating-linear-gradient(rgba(124,77,43,.2) 0 2px,transparent 2px 33.3%);' +
+    'box-shadow:inset 0 0 0 2px rgba(255,253,248,.7),-4px 6px 12px rgba(94,53,27,.14)}' +
+    '.go-elevator::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;' +
+    'background:rgba(124,77,43,.28)}' +
+    '.go-elevator span{display:block;font-size:10px;font-weight:900;color:#7c4d2b;letter-spacing:1.5px}' +
+    '.go-decor{position:absolute;font-size:22px;z-index:1;pointer-events:none;opacity:.9;' +
+    'filter:drop-shadow(0 3px 2px rgba(94,53,27,.16))}' +
+    '.go-table{position:absolute;left:43%;top:8px;transform:translateX(-50%);padding:2px 12px;height:24px;z-index:2;border-radius:999px;' +
+    'background:#fff5eb;border:1.5px solid #e8a468;box-shadow:0 2px 6px rgba(94,53,27,.1);' +
+    'display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}' +
+    '.go-table span{font-size:11px;font-weight:800;color:#7c4d2b}' +
+    '.go-char{position:absolute;width:86px;margin-left:-43px;text-align:center;cursor:pointer;z-index:5;' +
     'transition:left 1.8s cubic-bezier(.45,.05,.3,1),top 1.8s cubic-bezier(.45,.05,.3,1);' +
     'background:none;border:0;padding:0;font:inherit}' +
     '.go-char .go-body{position:relative;display:block;line-height:1}' +
-    '.go-char .go-body::after{content:"";position:absolute;left:50%;bottom:-7px;width:40px;height:10px;' +
-    'transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(60,35,5,.45),transparent 70%)}' +
-    '.go-char .go-face{font-size:40px;display:block;filter:drop-shadow(0 6px 3px rgba(0,0,0,.3))}' +
-    '.go-char .go-shirt{display:block;width:38px;height:20px;margin:-4px auto 0;border-radius:12px 12px 6px 6px;' +
-    'box-shadow:inset 0 -6px 8px rgba(0,0,0,.25),inset 0 4px 5px rgba(255,255,255,.4)}' +
-    '.go-char .go-legs{display:block;width:25px;height:20px;margin:-1px auto 0;border-radius:0 0 6px 6px;' +
-    'background:linear-gradient(90deg,#31517d 44%,#f3e7cf 44%,#f3e7cf 56%,#31517d 56%);' +
-    'box-shadow:inset 0 -5px 6px rgba(0,0,0,.32)}' +
-    '.go-char .go-badge{position:absolute;top:-12px;right:2px;font-size:20px;z-index:3;' +
-    'filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}' +
-    '.go-char .go-bubble{position:absolute;top:-38px;left:50%;z-index:4;white-space:nowrap;opacity:0;' +
+    '.go-char .go-body::after{content:"";position:absolute;left:50%;bottom:-5px;width:34px;height:7px;' +
+    'transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(94,53,27,.26),transparent 70%)}' +
+    '.go-char .go-face{font-size:32px;display:block;filter:drop-shadow(0 4px 2px rgba(94,53,27,.2))}' +
+    '.go-char .go-shirt{display:block;width:32px;height:16px;margin:-4px auto 0;border-radius:11px 11px 5px 5px;' +
+    'box-shadow:inset 0 -5px 6px rgba(0,0,0,.2),inset 0 3px 4px rgba(255,255,255,.35)}' +
+    '.go-char .go-legs{display:block;width:20px;height:15px;margin:-1px auto 0;border-radius:0 0 5px 5px;' +
+    'background:linear-gradient(90deg,#5e3d28 44%,#fbf6ec 44%,#fbf6ec 56%,#5e3d28 56%);' +
+    'box-shadow:inset 0 -4px 5px rgba(0,0,0,.22)}' +
+    '.go-char .go-badge{position:absolute;top:-10px;right:5px;font-size:16px;z-index:3;' +
+    'filter:drop-shadow(0 2px 2px rgba(94,53,27,.25))}' +
+    '.go-char .go-bubble{position:absolute;top:-30px;left:50%;z-index:4;white-space:nowrap;opacity:0;' +
     'transform:translate(-50%,4px) scale(.85);transition:opacity .35s,transform .35s;' +
-    'background:#fff8ec;color:#4a3208;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;' +
-    'border:2px solid #b07a45;box-shadow:2px 3px 0 rgba(74,44,16,.4);pointer-events:none}' +
+    'background:#fffdf8;color:#5e351b;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;' +
+    'border:1.5px solid #e8a468;box-shadow:0 3px 8px rgba(94,53,27,.14);pointer-events:none}' +
     '.go-char.is-meeting .go-bubble,.go-char.is-waiting .go-bubble,.go-char.is-error .go-bubble{' +
     'opacity:1;transform:translate(-50%,0) scale(1);animation:goBubble 2.4s ease-in-out infinite}' +
-    '.go-char .go-name{display:inline-block;margin-top:9px;padding:2px 8px;border-radius:999px;' +
-    'background:#fff8ec;color:#3d2708;font-size:12px;font-weight:900;white-space:nowrap;' +
-    'border:2px solid #b07a45;box-shadow:2px 3px 0 rgba(74,44,16,.4)}' +
-    '.go-char .go-model{display:block;color:#4a2c10;font-size:11px;font-weight:800;white-space:nowrap;' +
-    'text-shadow:0 1px 0 rgba(255,255,255,.9)}' +
-    '.go-char .go-status{display:inline-block;margin-top:2px;padding:1px 8px;border-radius:999px;' +
-    'font-size:10px;font-weight:900;color:#fff;white-space:nowrap;border:1.5px solid rgba(255,255,255,.85);' +
-    'box-shadow:1px 2px 0 rgba(74,44,16,.4)}' +
-    '.go-char.is-working .go-status{background:#2f9e44}' +
-    '.go-char.is-waiting .go-status{background:#868e96}' +
-    '.go-char.is-done .go-status{background:#1971c2}' +
-    '.go-char.is-error .go-status{background:#e03131}' +
+    '.go-char .go-name{display:inline-block;margin-top:6px;padding:1.5px 7px;border-radius:999px;' +
+    'background:#fffdf8;color:#3a2416;font-size:11px;font-weight:800;white-space:nowrap;' +
+    'border:1.5px solid #cfa982;box-shadow:0 2px 4px rgba(94,53,27,.12)}' +
+    '.go-char .go-model{display:block;margin-top:1px;color:#6f4e37;font-size:10px;font-weight:700;white-space:nowrap;' +
+    'text-shadow:0 1px 0 rgba(255,253,248,.9)}' +
+    '.go-char .go-status{display:inline-block;margin-top:2px;padding:1px 7px;border-radius:999px;' +
+    'font-size:9.5px;font-weight:800;color:#fffdf8;white-space:nowrap;border:1px solid rgba(255,253,248,.85);' +
+    'box-shadow:0 2px 4px rgba(94,53,27,.18)}' +
+    '.go-char.is-working .go-status{background:#238654}' +
+    '.go-char.is-waiting .go-status{background:#7d8590}' +
+    '.go-char.is-done .go-status{background:#2563eb}' +
+    '.go-char.is-error .go-status{background:#dc2626}' +
     '.go-char.is-working .go-body{animation:goTyping .5s ease-in-out infinite alternate}' +
     '.go-char.is-meeting .go-body{animation:goNod 1.15s ease-in-out infinite}' +
     '.go-char.is-waiting .go-body{animation:goRest 2.6s ease-in-out infinite}' +
@@ -153,46 +136,42 @@
     '@keyframes goTyping{from{transform:translateY(0) rotate(-2.5deg)}to{transform:translateY(3px) rotate(2.5deg)}}' +
     '@keyframes goNod{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(2px) rotate(2.5deg)}}' +
     '@keyframes goRest{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-3px) rotate(2deg)}}' +
-    '@keyframes goCelebrate{from{transform:translateY(0) scaleY(.96)}to{transform:translateY(-12px) scaleY(1.03)}}' +
+    '@keyframes goCelebrate{from{transform:translateY(0) scaleY(.96)}to{transform:translateY(-10px) scaleY(1.03)}}' +
     '@keyframes goShake{0%,100%{transform:translateX(-3px) rotate(-2deg)}50%{transform:translateX(3px) rotate(2deg)}}' +
-    '@keyframes goWalk{from{transform:translateY(0) rotate(-6deg)}to{transform:translateY(-8px) rotate(6deg)}}' +
-    '@keyframes goBubble{0%,100%{margin-top:0}50%{margin-top:-4px}}' +
-    '@keyframes goBlink{from{filter:brightness(1.25)}to{filter:brightness(.72)}}' +
-    '@keyframes goSign{0%,100%{box-shadow:0 0 12px rgba(255,180,84,.55)}50%{box-shadow:0 0 24px rgba(255,180,84,.95)}}' +
-    '@media (max-width:700px){#gameScene{height:720px}.go-building{left:4%;right:4%;bottom:5%}' +
-    '#gameOffice .go-title{font-size:17px}#gameOffice .go-logo{width:44px;height:44px;font-size:28px}' +
-    '.go-char{width:74px;margin-left:-37px}.go-char .go-face{font-size:34px}' +
-    '.go-char .go-name{font-size:11px}.go-char .go-bubble{font-size:10px}' +
-    '.go-elevator{width:40px}.go-table{left:29%;width:34%}.go-sign{font-size:12px;letter-spacing:2px}}' +
+    '@keyframes goWalk{from{transform:translateY(0) rotate(-6deg)}to{transform:translateY(-7px) rotate(6deg)}}' +
+    '@keyframes goBubble{0%,100%{margin-top:0}50%{margin-top:-3px}}' +
+    '@media (max-width:700px){#gameScene{min-width:920px;height:700px}.go-building{left:3%;right:3%;bottom:4%}' +
+    '#gameOffice .go-head{padding:12px 13px}#gameOffice .go-title{font-size:0.96rem}' +
+    '#gameOffice .go-logo{width:38px;height:38px}#gameOffice .go-legend{font-size:0.72rem;padding:5px 10px}}' +
     '@media (prefers-reduced-motion:reduce){.go-char{transition:none}' +
-    '.go-char .go-body,.go-char .go-bubble,.go-lights,.go-sign{animation:none!important}}';
+    '.go-char .go-body,.go-char .go-bubble{animation:none!important}}';
   document.head.appendChild(style);
   var wrap = document.createElement('section');
   wrap.id = 'gameOffice';
-  wrap.setAttribute('aria-label', '쿠마 3D 아케이드 3층 건물 게임 뷰');
+  wrap.setAttribute('aria-label', '쿠마 3층 오피스 뷰');
   wrap.innerHTML =
-    '<div class="go-head"><span class="go-brand"><span class="go-logo">🐻</span>' +
-    '<span class="go-title">KUMA ARCADE<small>쿠마 오피스 · 3층 건물 게임 뷰</small></span></span>' +
+    '<div class="go-head"><span class="go-brand"><span class="go-logo">' +
+    '<img src="' + BEAR_LOGO_SRC + '" alt="Kuma Bear Logo" /></span>' +
+    '<span class="go-title">KUMA OFFICE<small>쿠마앱 3층 오피스 뷰 · 실시간 상태 연동</small></span></span>' +
     '<span class="go-legend">💻 작업 · 💬 회의 · 🌿 옥상 휴식 · 🏆 완료 · ⚠️ 오류 · ' +
     '<span id="goMoving">이동 중 0/2</span></span></div>' +
-    '<div class="go-lights" aria-hidden="true"></div>' +
-    '<div id="gameScene"><div class="go-building">' +
+    '<div class="go-stage-wrap"><div id="gameScene"><div class="go-building">' +
     '<div class="go-floor f3"><span class="go-floor-label">3층 🌿 옥상정원</span>' +
-    '<span class="go-sign">🐻 KUMA</span>' +
-    '<span class="go-decor" style="left:24%;top:30%">🌳</span>' +
-    '<span class="go-decor" style="left:60%;top:34%">🌻</span>' +
-    '<span class="go-decor" style="right:15%;top:30%">⛱️</span>' +
-    '<span class="go-decor" style="left:42%;bottom:14%">🪴</span></div>' +
-    '<div class="go-floor f2"><span class="go-floor-label">2층 🦉 Hermes 팀</span>' +
-    '<span class="go-decor" style="right:13%;top:9%">🪟</span>' +
-    '<span class="go-decor" style="left:1.5%;top:54%">🖥️</span>' +
-    '<div class="go-table"><span>💬 회의</span></div></div>' +
-    '<div class="go-floor f1"><span class="go-floor-label">1층 🐻 OpenClaw 팀</span>' +
-    '<span class="go-decor" style="right:13%;top:9%">🪟</span>' +
-    '<span class="go-decor" style="left:1.5%;top:54%">🖥️</span>' +
-    '<div class="go-table"><span>💬 회의</span></div></div>' +
+    '<span class="go-sign"><img src="' + BEAR_LOGO_SRC + '" alt="" />KUMA</span>' +
+    '<span class="go-decor" style="left:5%;bottom:18px">🌳</span>' +
+    '<span class="go-decor" style="left:11%;bottom:16px">🪴</span>' +
+    '<span class="go-decor" style="right:14%;bottom:18px">⛱️</span>' +
+    '<span class="go-decor" style="right:9%;bottom:16px">🌻</span></div>' +
+    '<div class="go-floor f2"><span class="go-floor-label">2층 Hermes 팀</span>' +
+    '<div class="go-table"><span>💬 회의 구역</span></div>' +
+    '<span class="go-decor" style="right:9%;top:8px">🪟</span>' +
+    '<span class="go-decor" style="left:1.8%;bottom:18px">🪴</span></div>' +
+    '<div class="go-floor f1"><span class="go-floor-label">1층 OpenClaw 팀</span>' +
+    '<div class="go-table"><span>💬 회의 구역</span></div>' +
+    '<span class="go-decor" style="right:9%;top:8px">🪟</span>' +
+    '<span class="go-decor" style="left:1.8%;bottom:18px">☕</span></div>' +
     '<div class="go-elevator" aria-hidden="true">🛗<span>EV</span></div>' +
-    '</div></div>';
+    '</div></div></div>';
   function seatMap() {
     return document.querySelector('main[aria-label="오피스 좌석 배치도"]') || document.querySelector('main');
   }
@@ -219,14 +198,14 @@
     return { working: '💻', waiting: '🌿', done: '🏆', error: '⚠️' }[key] || '🌿';
   }
   // Waiting/rest goes to the rooftop garden; everyone else stays on home floor.
-  // Working index 0 types at a desk, indexes 1-2 meet at the meeting table.
+  // Working index 0 types at a desk, indexes 1-2 meet at the meeting zone.
   function slot(agent, key, i) {
-    if (key === 'waiting') return { x: 29 + (i % 6) * 9.2, y: 10 + Math.floor(i / 6) * 4 };
-    var floorY = agent.team === 'OpenClaw' ? 74 : 42;
-    if (key === 'done') return { x: 66 + (i % 3) * 7, y: floorY };
-    if (key === 'error') return { x: 80, y: floorY };
-    var xs = [19, 38, 54, 27, 63, 46];
-    var ys = [0, 0, 0, 3, 3, 3];
+    if (key === 'waiting') return { x: 24 + (i % 6) * 11, y: 12.5 + Math.floor(i / 6) * 3 };
+    var floorY = agent.team === 'OpenClaw' ? 73.5 : 42;
+    if (key === 'done') return { x: 63.5 + (i % 3) * 9.5, y: floorY };
+    if (key === 'error') return { x: 84, y: floorY };
+    var xs = [16, 36.5, 50.5, 26.5, 59.5, 43.5];
+    var ys = [0, 0, 0, 1.2, 1.2, 1.2];
     var n = Math.min(i, xs.length - 1);
     return { x: xs[n], y: floorY + ys[n], meeting: i === 1 || i === 2 };
   }
@@ -272,7 +251,7 @@
     processQueue();
   }
   function createChar(agent) {
-    var person = PEOPLE[agent.name] || { face: '🧑🏽', shirt: '#e8590c' };
+    var person = PEOPLE[agent.name] || { face: '🧑🏽', shirt: '#e86a1e' };
     var el = document.createElement('button');
     el.type = 'button';
     el.className = 'go-char';

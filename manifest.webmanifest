@@ -1,12 +1,12 @@
 {
   "name": "Kuma Command Center · 종합오피스 상황판",
   "short_name": "Kuma Center",
-  "description": "OpenClaw 5명 · Hermes 6명 양피지 스타일 종합오피스 상황판",
+  "description": "OpenClaw 5명 · Hermes 6명 쿠마앱 스타일 종합오피스 상황판",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f5edd9",
-  "theme_color": "#f5edd9",
+  "background_color": "#fbf6ec",
+  "theme_color": "#fbf6ec",
   "icons": [
     {
       "src": "./icons/icon-192.png",
