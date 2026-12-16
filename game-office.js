@@ -58,7 +58,7 @@
     'linear-gradient(#c98f52,#a9743f);box-shadow:0 -4px 10px rgba(90,55,10,.25)}' +
     '.go-floor-label{position:absolute;left:12px;top:10px;z-index:2;font-weight:900;color:#5b3a12;' +
     'background:rgba(255,255,255,.88);padding:4px 10px;border-radius:999px;font-size:14px;' +
-    'box-shadow:0 3px 8px rgba(90,55,10,.25)}' +
+    'box-shadow:0 3px 8px rgba(90,55,10,.25)}' + '.go-floor.f3 .go-floor-label{top:auto;bottom:26px}' +
     '.go-elevator{position:absolute;right:1.2%;top:1.5%;bottom:1.5%;width:52px;z-index:2;' +
     'border:3px solid rgba(90,60,30,.75);border-radius:10px;text-align:center;padding-top:8px;font-size:24px;' +
     'background:linear-gradient(90deg,rgba(170,215,245,.9),rgba(245,252,255,.97) 48%,rgba(160,205,240,.9)),' +
@@ -140,11 +140,11 @@
     '<span class="go-decor" style="left:42%;bottom:14%">🪴</span></div>' +
     '<div class="go-floor f2"><span class="go-floor-label">2층 🦉 Hermes 팀</span>' +
     '<span class="go-decor" style="right:13%;top:9%">🪟</span>' +
-    '<span class="go-decor" style="left:5%;bottom:13%">🖥️</span>' +
+    '<span class="go-decor" style="left:4%;top:36%">🖥️</span>' +
     '<div class="go-table"><span>💬 회의</span></div></div>' +
     '<div class="go-floor f1"><span class="go-floor-label">1층 🐻 OpenClaw 팀</span>' +
     '<span class="go-decor" style="right:13%;top:9%">🪟</span>' +
-    '<span class="go-decor" style="left:5%;bottom:13%">🖥️</span>' +
+    '<span class="go-decor" style="left:4%;top:36%">🖥️</span>' +
     '<div class="go-table"><span>💬 회의</span></div></div>' +
     '<div class="go-elevator" aria-hidden="true">🛗<span>EV</span></div>' +
     '</div></div>';
