@@ -93,7 +93,7 @@
   }
   function readAgents() {
     var agents = [];
-    document.querySelectorAll('button[aria-label]').forEach(function (btn) {
+    document.querySelectorAll('.agent-card[aria-label]').forEach(function (btn) {
       var m = (btn.getAttribute('aria-label') || '').match(/^(OpenClaw|Hermes)-(\d+)\s+([^,]+),\s*상태\s*([^,]+),/);
       if (!m) return;
       var text = btn.textContent || '';
