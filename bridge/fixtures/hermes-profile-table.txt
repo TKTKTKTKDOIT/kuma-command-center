@@ -1,0 +1,7 @@
+[1mProfile Model Gateway[0m
+[32mMain (default)[0m qwen3:8b [32mrunning[0m
+dev qwen3:8b running
+qa qwen3:8b running
+release qwen3:8b running
+research qwen3:8b running
+store qwen3:8b running

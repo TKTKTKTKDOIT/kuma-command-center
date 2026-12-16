@@ -1,0 +1,9 @@
+Available profiles (6):
+-------------------------
+- [36mMain (default)[0m
+- dev
+- qa
+- release
+- research
+- store
+Total: 6 profiles

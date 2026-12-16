@@ -105,6 +105,16 @@ function loadLocalConfig() {
   }
 }
 
+function parseJsonObjectEnv(raw) {
+  if (!raw || typeof raw !== "string") return null;
+  try {
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
 function buildTeamAdapterConfig(team, cli, localCfg, staleAfterMs) {
   const upper = team.toUpperCase();
   const teamCfg = (localCfg && localCfg[team] && typeof localCfg[team] === "object") ? localCfg[team] : {};
@@ -146,10 +156,24 @@ function buildTeamAdapterConfig(team, cli, localCfg, staleAfterMs) {
 
   const cliCfg = cliBin ? { bin: cliBin, args: cliArgs } : null;
 
+  // Optional custom alias / order mapping (merges over built-in defaults)
+  const envAliases = parseJsonObjectEnv(process.env[`KUMA_${upper}_ALIASES`]);
+  const cfgAliases = teamCfg.aliases && typeof teamCfg.aliases === "object" && !Array.isArray(teamCfg.aliases)
+    ? teamCfg.aliases
+    : null;
+  const aliases = envAliases || cfgAliases ? { ...(cfgAliases || {}), ...(envAliases || {}) } : null;
+
+  const envOrder = process.env[`KUMA_${upper}_ORDER`] ? parseJsonArrayEnv(process.env[`KUMA_${upper}_ORDER`]) : null;
+  const order = envOrder && envOrder.length > 0
+    ? envOrder
+    : (Array.isArray(teamCfg.order) ? teamCfg.order : null);
+
   return {
     staleAfterMs,
     timeoutMs: Number(teamCfg.timeoutMs || localCfg.timeoutMs || 3000),
     maxBytes: Number(teamCfg.maxBytes || localCfg.maxBytes || 512 * 1024),
+    aliases,
+    order,
     http: httpCfg,
     file: fileCfg,
     cli: cliCfg,

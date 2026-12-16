@@ -1,0 +1,27 @@
+[
+  {
+    "id": "main",
+    "model": { "primary": "qwen3:8b", "fallback": "qwen3:4b" },
+    "secret": "DUMMY_OPENCLAW_CLI_SECRET"
+  },
+  {
+    "id": "ops",
+    "model": "qwen3:8b",
+    "apiKey": "DUMMY_OPENCLAW_CLI_KEY"
+  },
+  {
+    "id": "dev",
+    "model": { "primary": "qwen3:14b" },
+    "status": "running",
+    "task": "로컬 어댑터 패치 작업 중"
+  },
+  {
+    "id": "qa",
+    "model": "qwen3:8b"
+  },
+  {
+    "id": "release",
+    "model": { "name": "qwen3:8b" },
+    "token": "DUMMY_RELEASE_TOKEN"
+  }
+]

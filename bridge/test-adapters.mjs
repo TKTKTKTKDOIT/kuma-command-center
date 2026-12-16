@@ -330,6 +330,155 @@ async function run() {
     }
   });
 
+  // 10. OpenClaw CLI fixture (main/ops/dev/qa/release + string/object model + secret stripping)
+  await test("OpenClaw CLI agents list maps main/ops/dev/qa/release to OpenClaw-1..5 with real names & object models", async () => {
+    const fixturePath = path.join(FIXTURES_DIR, "openclaw-cli-agents.json");
+    const adapter = new OpenClawAdapter({
+      cli: {
+        bin: process.execPath,
+        args: ["-e", `process.stdout.write(require("fs").readFileSync(${JSON.stringify(fixturePath)}, "utf8"))`],
+      },
+    });
+    const list = await adapter.poll();
+    assert.equal(adapter.getHealth().connected, true);
+    assert.equal(list.length, 5);
+    list.forEach(assertStrictWhitelist);
+
+    assert.deepEqual(
+      list.map((a) => [a.id, a.name, a.model, a.status]),
+      [
+        ["openclaw-1", "main", "qwen3:8b", "idle"],
+        ["openclaw-2", "ops", "qwen3:8b", "idle"],
+        ["openclaw-3", "dev", "qwen3:14b", "working"],
+        ["openclaw-4", "qa", "qwen3:8b", "idle"],
+        ["openclaw-5", "release", "qwen3:8b", "idle"],
+      ]
+    );
+    assert.equal(list[0].task, "에이전트 확인됨");
+    assert.equal(list[2].task, "로컬 어댑터 패치 작업 중");
+  });
+
+  // 11. Hermes CLI exact Profile Model Gateway table & bullet list (with ANSI codes)
+  await test("Hermes CLI parses Profile Model Gateway table (Main (default) -> Main, qwen3:8b, running->working) and bullet list", async () => {
+    const tableFixture = path.join(FIXTURES_DIR, "hermes-profile-table.txt");
+    const tableAdapter = new HermesAdapter({
+      cli: {
+        bin: process.execPath,
+        args: ["-e", `process.stdout.write(require("fs").readFileSync(${JSON.stringify(tableFixture)}, "utf8"))`],
+      },
+    });
+    const tableList = await tableAdapter.poll();
+    assert.equal(tableAdapter.getHealth().connected, true);
+    assert.equal(tableList.length, 6);
+    tableList.forEach(assertStrictWhitelist);
+
+    assert.deepEqual(
+      tableList.map((a) => [a.id, a.name, a.model, a.status]),
+      [
+        ["hermes-1", "Main", "qwen3:8b", "working"],
+        ["hermes-2", "dev", "qwen3:8b", "working"],
+        ["hermes-3", "qa", "qwen3:8b", "working"],
+        ["hermes-4", "release", "qwen3:8b", "working"],
+        ["hermes-5", "research", "qwen3:8b", "working"],
+        ["hermes-6", "store", "qwen3:8b", "working"],
+      ]
+    );
+    assert.ok(!tableList[0].name.includes("default"), "(default) must not pollute Main profile name");
+    assert.ok(tableList[0].task.includes("기본 프로필"), "Main (default) should note 기본 프로필 in task/detail");
+
+    // Bullet list without model/status
+    const listFixture = path.join(FIXTURES_DIR, "hermes-profile-list.txt");
+    const listAdapter = new HermesAdapter({
+      cli: {
+        bin: process.execPath,
+        args: ["-e", `process.stdout.write(require("fs").readFileSync(${JSON.stringify(listFixture)}, "utf8"))`],
+      },
+    });
+    const bulletList = await listAdapter.poll();
+    assert.equal(listAdapter.getHealth().connected, true);
+    assert.deepEqual(
+      bulletList.map((a) => [a.id, a.name, a.model, a.status]),
+      [
+        ["hermes-1", "Main", "", "idle"],
+        ["hermes-2", "dev", "", "idle"],
+        ["hermes-3", "qa", "", "idle"],
+        ["hermes-4", "release", "", "idle"],
+        ["hermes-5", "research", "", "idle"],
+        ["hermes-6", "store", "", "idle"],
+      ]
+    );
+    assert.equal(bulletList[0].task, "프로필 확인됨");
+  });
+
+  // 12. Custom alias & order override test
+  await test("Custom aliases and order override default OpenClaw/Hermes slot mappings", async () => {
+    const ocFixture = path.join(FIXTURES_DIR, "openclaw-cli-agents.json");
+    const ocAdapter = new OpenClawAdapter({
+      file: { path: ocFixture },
+      aliases: { release: "openclaw-1", main: "openclaw-5" },
+    });
+    const ocList = await ocAdapter.poll();
+    assert.equal(ocList[0].name, "release");
+    assert.equal(ocList[4].name, "main");
+
+    const hmFixture = path.join(FIXTURES_DIR, "hermes-profile-table.txt");
+    const hmAdapter = new HermesAdapter({
+      file: { path: hmFixture },
+      order: ["store", "research", "release", "qa", "dev", "Main"],
+    });
+    const hmList = await hmAdapter.poll();
+    assert.deepEqual(
+      hmList.map((a) => a.name),
+      ["store", "research", "release", "qa", "dev", "Main"]
+    );
+  });
+
+  // 13. Full live bridge with OpenClaw CLI JSON + Hermes CLI text table
+  await test("Live bridge with OpenClaw CLI JSON + Hermes CLI text table returns 11 real names, models, and both connected", async () => {
+    const bridgePort = 8794;
+    const ocFixture = path.join(FIXTURES_DIR, "openclaw-cli-agents.json");
+    const hmFixture = path.join(FIXTURES_DIR, "hermes-profile-table.txt");
+
+    const proc = spawn(process.execPath, [path.join(__dirname, "bridge.mjs"), "--port", String(bridgePort), "--poll-ms", "1000"], {
+      env: {
+        ...process.env,
+        KUMA_OPENCLAW_CLI_BIN: process.execPath,
+        KUMA_OPENCLAW_CLI_ARGS: JSON.stringify(["-e", `process.stdout.write(require("fs").readFileSync(${JSON.stringify(ocFixture)}, "utf8"))`]),
+        KUMA_HERMES_CLI_BIN: process.execPath,
+        KUMA_HERMES_CLI_ARGS: JSON.stringify(["-e", `process.stdout.write(require("fs").readFileSync(${JSON.stringify(hmFixture)}, "utf8"))`]),
+      },
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+
+    await new Promise((r) => setTimeout(r, 800));
+
+    try {
+      const hRes = await fetch(`http://127.0.0.1:${bridgePort}/health`);
+      const health = await hRes.json();
+      assert.equal(health.ok, true);
+      assert.equal(health.sourceState, "live");
+      assert.equal(health.adapters.openclaw.sourceType, "cli");
+      assert.equal(health.adapters.openclaw.connected, true);
+      assert.equal(health.adapters.hermes.sourceType, "cli");
+      assert.equal(health.adapters.hermes.connected, true);
+
+      const sRes = await fetch(`http://127.0.0.1:${bridgePort}/status`);
+      const statusText = await sRes.text();
+      assert.ok(!statusText.includes("DUMMY_"));
+      const statusJson = JSON.parse(statusText);
+      assert.equal(statusJson.agents.length, 11);
+      statusJson.agents.forEach(assertStrictWhitelist);
+
+      assert.deepEqual(
+        statusJson.agents.map((a) => a.name),
+        ["main", "ops", "dev", "qa", "release", "Main", "dev", "qa", "release", "research", "store"]
+      );
+      assert.ok(statusJson.agents.every((a) => a.model && a.model.startsWith("qwen3:")));
+    } finally {
+      proc.kill("SIGTERM");
+    }
+  });
+
   console.log(`\nALL ${passed} TESTS PASSED!`);
 }
 
