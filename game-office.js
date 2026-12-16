@@ -71,8 +71,8 @@
 
   var scene = wrap.querySelector('#gameScene');
   var movingLabel = wrap.querySelector('#goMoving');
-  var chars = {};       // name -> {el,status,model,placed}
-  var moveQueue = [];   // [{name,x,y}]
+  var chars = {};
+  var moveQueue = [];
   var moving = 0;
   var MAX_MOVING = 2;
 
@@ -89,15 +89,15 @@
     if (key === 'working') return { x: 9 + (i % 6) * 16.5, y: 13 + Math.floor(i / 6) * 25 };
     if (key === 'waiting') return { x: 9 + (i % 4) * 13, y: 68 + Math.floor(i / 4) * 19 };
     if (key === 'done') return { x: 60 + (i % 4) * 11.5, y: 68 + Math.floor(i / 4) * 19 };
-    return { x: 84 + (i % 2) * 10, y: 40 + Math.floor(i / 2) * 18 }; // error
+    return { x: 84 + (i % 2) * 10, y: 40 + Math.floor(i / 2) * 18 };
   }
   function readAgents() {
     var agents = [];
-    document.querySelectorAll('.agent-card[aria-label]').forEach(function (btn) {
+    document.querySelectorAll('[aria-label]').forEach(function (btn) {
       var m = (btn.getAttribute('aria-label') || '').match(/^(OpenClaw|Hermes)-(\d+)\s+([^,]+),\s*상태\s*([^,]+),/);
       if (!m) return;
       var text = btn.textContent || '';
-      var modelMatch = text.match(/[A-Za-z0-9._-]+:[A-Za-z0-9._-]+/) || text.match(/qwen[^\s]*/i);
+      var modelMatch = text.match(/qwen[^\s]*/i) || text.match(/[A-Za-z0-9._-]+:[A-Za-z0-9._-]+/);
       agents.push({
         name: m[1] + '-' + m[2], team: m[1], role: m[3].trim(),
         status: statusKey(m[4].trim()), statusLabel: m[4].trim(),
@@ -171,13 +171,10 @@
         c.placed = true;
       } else if (changed) {
         queueMove(agent.name, pos);
-      } else {
-        // Same status: follow slot shifts quietly only when not walking.
-        if (!c.el.classList.contains('is-walking')) {
-          var curX = parseFloat(c.el.style.left) || 0;
-          var curY = parseFloat(c.el.style.top) || 0;
-          if (Math.abs(curX - pos.x) > 0.5 || Math.abs(curY - pos.y) > 0.5) queueMove(agent.name, pos);
-        }
+      } else if (!c.el.classList.contains('is-walking')) {
+        var curX = parseFloat(c.el.style.left) || 0;
+        var curY = parseFloat(c.el.style.top) || 0;
+        if (Math.abs(curX - pos.x) > 0.5 || Math.abs(curY - pos.y) > 0.5) queueMove(agent.name, pos);
       }
       c.status = agent.status;
       c.model = agent.model;
