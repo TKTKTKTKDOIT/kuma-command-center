@@ -58,7 +58,7 @@
     'linear-gradient(#c98f52,#a9743f);box-shadow:0 -4px 10px rgba(90,55,10,.25)}' +
     '.go-floor-label{position:absolute;left:12px;top:10px;z-index:2;font-weight:900;color:#5b3a12;' +
     'background:rgba(255,255,255,.88);padding:4px 10px;border-radius:999px;font-size:14px;' +
-    'box-shadow:0 3px 8px rgba(90,55,10,.25)}' + '.go-floor.f3 .go-floor-label{top:auto;bottom:26px}' +
+    'box-shadow:0 3px 8px rgba(90,55,10,.25)}' +
     '.go-elevator{position:absolute;right:1.2%;top:1.5%;bottom:1.5%;width:52px;z-index:2;' +
     'border:3px solid rgba(90,60,30,.75);border-radius:10px;text-align:center;padding-top:8px;font-size:24px;' +
     'background:linear-gradient(90deg,rgba(170,215,245,.9),rgba(245,252,255,.97) 48%,rgba(160,205,240,.9)),' +
@@ -176,7 +176,7 @@
   // Waiting/rest goes to the rooftop garden; everyone else stays on home floor.
   // Working index 0 types at a desk, indexes 1-2 meet at the meeting table.
   function slot(agent, key, i) {
-    if (key === 'waiting') return { x: 19 + (i % 6) * 10.5, y: 9 + Math.floor(i / 6) * 4 };
+    if (key === 'waiting') return { x: 26 + (i % 6) * 10, y: 9 + Math.floor(i / 6) * 4 };
     var floorY = agent.team === 'OpenClaw' ? 75 : 42;
     if (key === 'done') return { x: 66 + (i % 3) * 7, y: floorY };
     if (key === 'error') return { x: 82, y: floorY };
