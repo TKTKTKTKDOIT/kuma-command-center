@@ -171,9 +171,6 @@ const INITIAL_AGENTS = [
 { id: "hermes-6", team: "hermes", name: "Hermes-6", role: "지원",   emoji: "🐶", status: "working", task: "신규 스태프 온보딩 FAQ 답변 템플릿 정리", model: "qwen3:8b", updatedAt: "초기 상태", memo: "내부 문의 응답 초안 및 FAQ 정리" }
 ];
 const INITIAL_RECENT_COMPLETED = [
-{ agent: "OpenClaw-5", text: "오피스 상황판 스테이지 5 원클릭 가이드 정리 완료", time: "초기 목업" },
-{ agent: "Hermes-3",   text: "지난주 시간대별 피크 트래픽 집계표 검산 완료", time: "초기 목업" },
-{ agent: "OpenClaw-3", text: "Kuma 양피지 컬러 팔레트 및 반응형 여백 가이드 확정", time: "초기 목업" }
 ];
 const MOCK_SCENARIO = [
 { id: "openclaw-2", status: "done",    task: "발주 알림 워크플로 모듈 구조 점검 완료" },
@@ -1204,3 +1201,5 @@ syncOneClickButton();
 </script>
 </body>
 </html>
+<style>#recentCompletedList:empty::after{content:"아직 완료 기록 없음";display:block;padding:16px;border:1px dashed #c9b18c;border-radius:12px;background:#fff8ec;color:#7a5c2e;font-weight:700;text-align:center}</style>
+<script>var fkRecentNote=document.querySelector(".recent-note");if(fkRecentNote){fkRecentNote.textContent="'완료' 발생 시 맨 위에 자동 추가 · 항상 최신 3건 유지";}</script>
