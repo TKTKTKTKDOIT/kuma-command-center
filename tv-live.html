@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#fbf6ec" />
+  <title>Kuma Live Board · 매장 TV 라이브 현황판</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/kuma-bear-logo.svg" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <style>
+    :root {
+      --cream-bg: #fbf6ec;
+      --cream-deep: #f3e8d4;
+      --cream-card: #fffdf8;
+      --cream-soft: #faf2e3;
+      --brown-ink: #2c180c;
+      --brown-sub: #66452d;
+      --brown-muted: #8a6a50;
+      --brown-border: #7c4d2b;
+      --brown-soft: #dec9ac;
+      --orange-main: #e86a1e;
+      --orange-deep: #c44e0d;
+      --orange-soft: #fff1e4;
+      --live-fg: #14532d;
+      --live-bg: #dcfce7;
+      --live-bd: #22c55e;
+      --sample-fg: #7c2d12;
+      --sample-bg: #ffedd5;
+      --sample-bd: #ea580c;
+      --danger-fg: #b91c1c;
+      --danger-bg: #fee2e2;
+      --danger-bd: #ef4444;
+      --warn-fg: #9a3412;
+      --warn-bg: #ffedd5;
+      --warn-bd: #f97316;
+      --shadow-card: 0 8px 24px rgba(74, 40, 18, 0.09);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { max-width: 100%; overflow-x: hidden; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--brown-ink);
+      background-color: var(--cream-bg);
+      background-image:
+        radial-gradient(circle at 8% 6%, rgba(255, 253, 248, 0.95) 0%, rgba(251, 246, 236, 0) 45%),
+        radial-gradient(circle at 92% 94%, rgba(232, 106, 30, 0.11) 0%, rgba(251, 246, 236, 0) 46%);
+      padding: clamp(10px, 0.9vw, 16px);
+      line-height: 1.3;
+    }
+
+    .tv-shell {
+      max-width: 1888px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(10px, 0.85vw, 14px);
+      min-height: calc(100vh - 32px);
+    }
+
+    /* Source Badges — unmistakable at TV distance */
+    .source-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 11px;
+      border-radius: 999px;
+      font-size: clamp(0.76rem, 0.86vw, 0.92rem);
+      font-weight: 900;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .source-badge.is-live {
+      color: var(--live-fg);
+      background: var(--live-bg);
+      border: 2px solid var(--live-bd);
+    }
+    .source-badge.is-sample {
+      color: var(--sample-fg);
+      background: var(--sample-bg);
+      border: 2px dashed var(--sample-bd);
+    }
+
+    /* Header Bar */
+    .tv-header {
+      background: var(--cream-card);
+      border: 2.5px solid var(--brown-border);
+      border-radius: 20px;
+      padding: clamp(10px, 0.9vw, 14px) clamp(14px, 1.3vw, 22px);
+      box-shadow: var(--shadow-card);
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) auto auto;
+      align-items: center;
+      gap: 12px 18px;
+      position: relative;
+      overflow: hidden;
+    }
+    .tv-header::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, var(--brown-border), var(--orange-main) 55%, #f59a45);
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+    .brand-logo {
+      width: clamp(46px, 3.2vw, 58px);
+      height: clamp(46px, 3.2vw, 58px);
+      border-radius: 15px;
+      background: var(--cream-card);
+      box-shadow: 0 4px 12px rgba(74, 40, 18, 0.16);
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .brand-logo img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .brand-text {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+    }
+    .brand-title-row h1 {
+      margin: 0;
+      font-size: clamp(1.25rem, 1.8vw, 1.9rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--brown-ink);
+    }
+    .store-pill {
+      font-size: clamp(0.82rem, 0.95vw, 1rem);
+      font-weight: 800;
+      color: var(--cream-card);
+      background: var(--brown-border);
+      padding: 3px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .mode-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      max-width: 100%;
+      padding: 4px 13px;
+      border-radius: 10px;
+      font-size: clamp(0.8rem, 0.9vw, 0.96rem);
+      font-weight: 900;
+    }
+    .mode-banner.is-sample {
+      color: var(--sample-fg);
+      background: var(--sample-bg);
+      border: 2px dashed var(--sample-bd);
+    }
+    .mode-banner.is-live {
+      color: var(--live-fg);
+      background: var(--live-bg);
+      border: 2px solid var(--live-bd);
+    }
+
+    /* Live Clock Block */
+    .clock-block {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+      padding: 6px 16px;
+      background: var(--cream-soft);
+      border: 2px solid var(--brown-soft);
+      border-radius: 15px;
+    }
+    .clock-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .clock-date {
+      font-size: clamp(0.82rem, 0.95vw, 1rem);
+      font-weight: 800;
+      color: var(--brown-sub);
+    }
+    .clock-time {
+      font-size: clamp(1.65rem, 2.3vw, 2.5rem);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      color: var(--brown-ink);
+      line-height: 1.05;
+    }
+
+    /* Refresh & Nav Block */
+    .meta-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+    .refresh-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 6px 9px;
+      font-size: clamp(0.76rem, 0.86vw, 0.92rem);
+      font-weight: 800;
+      color: var(--brown-sub);
+      font-variant-numeric: tabular-nums;
+    }
+    .pulse-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--live-bd);
+      display: inline-block;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.22);
+    }
+    .action-btns {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tv-btn {
+      appearance: none;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 6px 13px;
+      border-radius: 11px;
+      font-family: inherit;
+      font-size: clamp(0.8rem, 0.88vw, 0.94rem);
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.08s ease;
+    }
+    .tv-btn:active { transform: translateY(1px); }
+    .tv-btn-orange {
+      border: 2px solid #9a3e0a;
+      background: linear-gradient(180deg, #f58a38 0%, var(--orange-main) 100%);
+      color: var(--cream-card);
+      box-shadow: 0 2px 0 #9a3e0a;
+    }
+    .tv-btn-outline {
+      border: 2px solid var(--brown-border);
+      background: var(--cream-bg);
+      color: var(--brown-ink);
+    }
+
+    /* KPI Hero Row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(10px, 0.9vw, 14px);
+    }
+    .kpi-card {
+      background: var(--cream-card);
+      border: 2.5px solid var(--brown-border);
+      border-radius: 20px;
+      padding: clamp(13px, 1vw, 18px) clamp(15px, 1.2vw, 22px);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      position: relative;
+    }
+    .kpi-card.is-sample-card {
+      border-color: #c98a56;
+    }
+    .kpi-card.kpi-accent {
+      background: linear-gradient(180deg, #fffdf8 0%, #fff4e8 100%);
+      border-color: var(--orange-main);
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .card-title {
+      margin: 0;
+      font-size: clamp(1rem, 1.25vw, 1.42rem);
+      font-weight: 900;
+      color: var(--brown-sub);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .kpi-value {
+      font-size: clamp(2.1rem, 3.6vw, 4.1rem);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.03em;
+      color: var(--brown-ink);
+      line-height: 1.05;
+    }
+    .kpi-accent .kpi-value {
+      color: var(--orange-deep);
+    }
+    .kpi-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: clamp(0.86rem, 1.05vw, 1.16rem);
+      font-weight: 800;
+      color: var(--brown-sub);
+    }
+    .kpi-chip {
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--cream-soft);
+      border: 1.5px solid var(--brown-soft);
+      color: var(--brown-ink);
+      font-size: clamp(0.82rem, 0.98vw, 1.08rem);
+      font-weight: 800;
+    }
+    .kpi-chip.is-positive {
+      color: var(--live-fg);
+      background: var(--live-bg);
+      border-color: var(--live-bd);
+    }
+    .kpi-chip.is-urgent {
+      color: var(--danger-fg);
+      background: var(--danger-bg);
+      border-color: var(--danger-bd);
+    }
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: var(--cream-deep);
+      overflow: hidden;
+      border: 1px solid var(--brown-soft);
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--brown-border), var(--orange-main));
+      transition: width 0.35s ease;
+    }
+
+    /* Main Operations Grid */
+    .ops-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr) minmax(0, 1.05fr);
+      gap: clamp(10px, 0.9vw, 14px);
+      align-items: stretch;
+    }
+    .ops-col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(10px, 0.9vw, 14px);
+      min-width: 0;
+    }
+    .panel-card {
+      background: var(--cream-card);
+      border: 2.5px solid var(--brown-border);
+      border-radius: 20px;
+      padding: clamp(12px, 1vw, 17px) clamp(14px, 1.1vw, 19px);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      min-width: 0;
+    }
+    .panel-card.is-sample-card {
+      border-color: #c98a56;
+    }
+    .panel-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex: 1;
+    }
+
+    /* Preparing Orders Items */
+    .prep-item {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 13px;
+      border-radius: 14px;
+      background: var(--cream-soft);
+      border: 2px solid var(--brown-soft);
+    }
+    .prep-item.is-urgent {
+      background: #fff5f5;
+      border-color: var(--danger-bd);
+    }
+    .order-no {
+      font-size: clamp(1.05rem, 1.35vw, 1.5rem);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--cream-card);
+      background: var(--brown-border);
+      padding: 5px 11px;
+      border-radius: 11px;
+      white-space: nowrap;
+    }
+    .prep-item.is-urgent .order-no {
+      background: var(--danger-fg);
+    }
+    .prep-main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .prep-menu {
+      font-size: clamp(0.96rem, 1.15vw, 1.28rem);
+      font-weight: 900;
+      color: var(--brown-ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .prep-sub {
+      font-size: clamp(0.78rem, 0.9vw, 1rem);
+      font-weight: 800;
+      color: var(--brown-sub);
+    }
+    .elapsed-pill {
+      font-size: clamp(0.92rem, 1.1vw, 1.22rem);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--orange-soft);
+      color: var(--orange-deep);
+      border: 2px solid #f2b78a;
+      white-space: nowrap;
+    }
+    .prep-item.is-urgent .elapsed-pill {
+      background: var(--danger-bg);
+      color: var(--danger-fg);
+      border-color: var(--danger-bd);
+    }
+
+    /* Low Stock Alerts */
+    .stock-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 13px;
+      background: var(--warn-bg);
+      border: 2px solid var(--warn-bd);
+    }
+    .stock-item.is-critical {
+      background: var(--danger-bg);
+      border-color: var(--danger-bd);
+    }
+    .stock-name {
+      font-size: clamp(0.92rem, 1.08vw, 1.18rem);
+      font-weight: 900;
+      color: var(--brown-ink);
+    }
+    .stock-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .stock-qty {
+      font-size: clamp(0.96rem, 1.16vw, 1.28rem);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--warn-fg);
+    }
+    .stock-item.is-critical .stock-qty {
+      color: var(--danger-fg);
+    }
+    .level-tag {
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: clamp(0.74rem, 0.84vw, 0.9rem);
+      font-weight: 900;
+      color: var(--cream-card);
+      background: var(--orange-main);
+    }
+    .stock-item.is-critical .level-tag {
+      background: var(--danger-fg);
+    }
+
+    /* Staff & Tasks */
+    .staff-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 12px;
+      border-radius: 12px;
+      background: var(--cream-soft);
+      border: 1.5px solid var(--brown-soft);
+    }
+    .staff-info {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .staff-top {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: clamp(0.9rem, 1.02vw, 1.12rem);
+      font-weight: 900;
+      color: var(--brown-ink);
+    }
+    .staff-role {
+      font-size: clamp(0.72rem, 0.84vw, 0.9rem);
+      font-weight: 800;
+      color: var(--brown-sub);
+      background: var(--cream-card);
+      border: 1px solid var(--brown-soft);
+      padding: 1px 7px;
+      border-radius: 6px;
+    }
+    .staff-task {
+      font-size: clamp(0.78rem, 0.9vw, 0.98rem);
+      font-weight: 700;
+      color: var(--brown-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .staff-status {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: clamp(0.74rem, 0.84vw, 0.9rem);
+      font-weight: 900;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .staff-status.working { color: var(--live-fg); background: var(--live-bg); border: 1.5px solid var(--live-bd); }
+    .staff-status.warning { color: var(--warn-fg); background: var(--warn-bg); border: 1.5px solid var(--warn-bd); }
+    .staff-status.idle { color: #475569; background: #f1f5f9; border: 1.5px solid #cbd5e1; }
+
+    /* Recent Orders */
+    .recent-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 9px 13px;
+      border-radius: 14px;
+      background: var(--cream-soft);
+      border: 1.8px solid var(--brown-soft);
+    }
+    .recent-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .recent-no {
+      font-size: clamp(0.96rem, 1.15vw, 1.25rem);
+      font-weight: 900;
+      color: var(--brown-ink);
+    }
+    .recent-time {
+      font-size: clamp(0.8rem, 0.92vw, 1rem);
+      font-weight: 800;
+      color: var(--brown-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .recent-summary {
+      font-size: clamp(0.92rem, 1.08vw, 1.2rem);
+      font-weight: 800;
+      color: var(--brown-ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .recent-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: clamp(0.86rem, 1vw, 1.12rem);
+      font-weight: 900;
+      color: var(--orange-deep);
+      font-variant-numeric: tabular-nums;
+    }
+    .recent-status {
+      font-size: clamp(0.75rem, 0.88vw, 0.95rem);
+      font-weight: 900;
+      color: var(--live-fg);
+      background: var(--live-bg);
+      border: 1.5px solid var(--live-bd);
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    /* Footer */
+    .tv-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 16px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      background: rgba(255, 253, 248, 0.82);
+      border: 1.5px solid var(--brown-soft);
+      font-size: clamp(0.76rem, 0.88vw, 0.96rem);
+      font-weight: 700;
+      color: var(--brown-sub);
+    }
+    .tv-footer code {
+      background: var(--cream-deep);
+      color: var(--brown-ink);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.92em;
+    }
+
+    /* Responsive breakpoints for laptop / tablet / mobile */
+    @media (max-width: 1320px) {
+      .tv-header {
+        grid-template-columns: minmax(0, 1fr) auto;
+      }
+      .meta-actions {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 10px;
+        border-top: 1.5px dashed var(--brown-soft);
+      }
+      .ops-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .ops-grid > :last-child {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .tv-header {
+        grid-template-columns: 1fr;
+      }
+      .clock-block {
+        align-items: flex-start;
+      }
+      .meta-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .refresh-meta {
+        justify-content: flex-start;
+      }
+      .action-btns {
+        width: 100%;
+      }
+      .tv-btn {
+        flex: 1 1 auto;
+      }
+      .kpi-grid,
+      .ops-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="tv-shell">
+    <header class="tv-header">
+      <div class="brand-block">
+        <span class="brand-logo" aria-hidden="true">
+          <img src="./icons/kuma-bear-logo.svg" alt="Kuma Bear Logo" width="64" height="64" />
+        </span>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1>KUMA LIVE BOARD</h1>
+            <span id="storeNamePill" class="store-pill">쿠마 매장 (샘플)</span>
+          </div>
+          <div id="modeBanner" class="mode-banner is-sample" aria-live="polite">
+            ◆ 샘플 데이터 표시 중 · 쿠마앱 JSON 미연동
+          </div>
+        </div>
+      </div>
+
+      <div class="clock-block" aria-label="현재 시각">
+        <div class="clock-top">
+          <span class="source-badge is-live">● 실제</span>
+          <span id="liveDate" class="clock-date">----년 --월 --일</span>
+        </div>
+        <div id="liveTime" class="clock-time">--:--:--</div>
+      </div>
+
+      <div class="meta-actions">
+        <div class="refresh-meta" aria-live="polite">
+          <span class="source-badge is-live">● 실제</span>
+          <span><span class="pulse-dot" aria-hidden="true"></span> 자동 갱신 <strong id="refreshCountdown">15초</strong></span>
+          <span>· 마지막 업데이트 <strong id="lastUpdated">--:--:--</strong></span>
+        </div>
+        <div class="action-btns">
+          <button type="button" id="manualRefreshBtn" class="tv-btn tv-btn-orange">↻ 지금 갱신</button>
+          <a href="./index.html?v=game50" class="tv-btn tv-btn-outline">← 오피스 상황판</a>
+        </div>
+      </div>
+    </header>
+
+    <section class="kpi-grid" aria-label="매장 핵심 지표">
+      <article id="cardSales" class="kpi-card is-sample-card">
+        <div class="card-head">
+          <h2 class="card-title">💰 오늘 매출</h2>
+          <span id="badgeSales" class="source-badge is-sample">◆ 샘플</span>
+        </div>
+        <div id="kpiSalesAmount" class="kpi-value">₩0</div>
+        <div class="progress-track" aria-hidden="true">
+          <div id="salesProgressFill" class="progress-fill" style="width:0%"></div>
+        </div>
+        <div class="kpi-foot">
+          <span id="kpiSalesTarget">목표 대비 0%</span>
+          <span id="kpiSalesDelta" class="kpi-chip is-positive">전일 대비 +0%</span>
+        </div>
+      </article>
+
+      <article id="cardOrders" class="kpi-card is-sample-card">
+        <div class="card-head">
+          <h2 class="card-title">🧾 오늘 주문 건수</h2>
+          <span id="badgeOrders" class="source-badge is-sample">◆ 샘플</span>
+        </div>
+        <div id="kpiOrdersCount" class="kpi-value">0건</div>
+        <div class="kpi-foot">
+          <span id="kpiOrdersCompleted" class="kpi-chip">완료 0건</span>
+          <span id="kpiOrdersAvgPrep" class="kpi-chip">평균 준비 0분</span>
+        </div>
+      </article>
+
+      <article id="cardPreparingKpi" class="kpi-card kpi-accent is-sample-card">
+        <div class="card-head">
+          <h2 class="card-title">🔥 준비 중 주문</h2>
+          <span id="badgePreparingKpi" class="source-badge is-sample">◆ 샘플</span>
+        </div>
+        <div id="kpiPreparingCount" class="kpi-value">0건</div>
+        <div class="kpi-foot">
+          <span id="kpiPreparingUrgent" class="kpi-chip is-urgent">지연 주의 0건</span>
+          <span class="kpi-chip">실시간 주방 대기열</span>
+        </div>
+      </article>
+    </section>
+
+    <main class="ops-grid" aria-label="매장 실시간 운영 현황">
+      <section id="panelPreparing" class="panel-card is-sample-card" aria-labelledby="headingPreparing">
+        <div class="card-head">
+          <h2 id="headingPreparing" class="card-title">🍳 준비 중 주문 대기열</h2>
+          <span id="badgePreparing" class="source-badge is-sample">◆ 샘플</span>
+        </div>
+        <ul id="preparingList" class="panel-list"></ul>
+      </section>
+
+      <div class="ops-col-stack">
+        <section id="panelStock" class="panel-card is-sample-card" aria-labelledby="headingStock">
+          <div class="card-head">
+            <h2 id="headingStock" class="card-title">⚠️ 재고 부족 경고</h2>
+            <span id="badgeStock" class="source-badge is-sample">◆ 샘플</span>
+          </div>
+          <ul id="stockList" class="panel-list"></ul>
+        </section>
+
+        <section id="panelStaff" class="panel-card is-sample-card" aria-labelledby="headingStaff">
+          <div class="card-head">
+            <h2 id="headingStaff" class="card-title">👥 직원 · 업무 현황</h2>
+            <span id="badgeStaff" class="source-badge is-sample">◆ 샘플</span>
+          </div>
+          <ul id="staffList" class="panel-list"></ul>
+        </section>
+      </div>
+
+      <section id="panelRecent" class="panel-card is-sample-card" aria-labelledby="headingRecent">
+        <div class="card-head">
+          <h2 id="headingRecent" class="card-title">📋 최근 주문 흐름</h2>
+          <span id="badgeRecent" class="source-badge is-sample">◆ 샘플</span>
+        </div>
+        <ul id="recentList" class="panel-list"></ul>
+      </section>
+    </main>
+
+    <footer class="tv-footer">
+      <span id="endpointNote">쿠마앱 JSON 연동 준비 완료 · <code>?endpoint=https://...</code> 설정 시 실제 데이터로 자동 전환됩니다 (키/토큰 미포함)</span>
+      <span>실제(● 녹색) = 브라우저 실시간 시각·갱신 또는 연동된 JSON · 샘플(◆ 주황 점선) = 연동 전 예시 데이터</span>
+    </footer>
+  </div>
+
+  <script src="./tv-live-adapter.js?v=tv1"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var adapter = window.KumaTvAdapter;
+      var config = adapter.resolveConfig();
+      var refreshSeconds = Math.max(5, Math.round(config.refreshMs / 1000));
+      var countdown = refreshSeconds;
+
+      var els = {
+        storeNamePill: document.getElementById('storeNamePill'),
+        modeBanner: document.getElementById('modeBanner'),
+        liveDate: document.getElementById('liveDate'),
+        liveTime: document.getElementById('liveTime'),
+        refreshCountdown: document.getElementById('refreshCountdown'),
+        lastUpdated: document.getElementById('lastUpdated'),
+        manualRefreshBtn: document.getElementById('manualRefreshBtn'),
+        endpointNote: document.getElementById('endpointNote'),
+        cardSales: document.getElementById('cardSales'),
+        cardOrders: document.getElementById('cardOrders'),
+        cardPreparingKpi: document.getElementById('cardPreparingKpi'),
+        panelPreparing: document.getElementById('panelPreparing'),
+        panelStock: document.getElementById('panelStock'),
+        panelStaff: document.getElementById('panelStaff'),
+        panelRecent: document.getElementById('panelRecent'),
+        badgeSales: document.getElementById('badgeSales'),
+        badgeOrders: document.getElementById('badgeOrders'),
+        badgePreparingKpi: document.getElementById('badgePreparingKpi'),
+        badgePreparing: document.getElementById('badgePreparing'),
+        badgeStock: document.getElementById('badgeStock'),
+        badgeStaff: document.getElementById('badgeStaff'),
+        badgeRecent: document.getElementById('badgeRecent'),
+        kpiSalesAmount: document.getElementById('kpiSalesAmount'),
+        salesProgressFill: document.getElementById('salesProgressFill'),
+        kpiSalesTarget: document.getElementById('kpiSalesTarget'),
+        kpiSalesDelta: document.getElementById('kpiSalesDelta'),
+        kpiOrdersCount: document.getElementById('kpiOrdersCount'),
+        kpiOrdersCompleted: document.getElementById('kpiOrdersCompleted'),
+        kpiOrdersAvgPrep: document.getElementById('kpiOrdersAvgPrep'),
+        kpiPreparingCount: document.getElementById('kpiPreparingCount'),
+        kpiPreparingUrgent: document.getElementById('kpiPreparingUrgent'),
+        preparingList: document.getElementById('preparingList'),
+        stockList: document.getElementById('stockList'),
+        staffList: document.getElementById('staffList'),
+        recentList: document.getElementById('recentList')
+      };
+
+      var WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+
+      function pad2(n) { return String(n).padStart(2, '0'); }
+
+      function formatClock(d) {
+        return pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+      }
+
+      function formatDate(d) {
+        return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + WEEKDAYS[d.getDay()] + ')';
+      }
+
+      function formatWon(n) {
+        return '₩' + Math.round(Number(n) || 0).toLocaleString('ko-KR');
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function applySourceBadge(badgeEl, cardEl, source) {
+        var isLive = source === 'live';
+        badgeEl.className = 'source-badge ' + (isLive ? 'is-live' : 'is-sample');
+        badgeEl.textContent = isLive ? '● 실제' : '◆ 샘플';
+        if (cardEl) {
+          cardEl.classList.toggle('is-sample-card', !isLive);
+        }
+      }
+
+      function updateClock() {
+        var now = new Date();
+        els.liveDate.textContent = formatDate(now);
+        els.liveTime.textContent = formatClock(now);
+      }
+
+      function renderSnapshot(result) {
+        var d = result.data;
+        var src = d.sectionSources;
+
+        els.storeNamePill.textContent = d.storeName;
+
+        if (result.mode === 'live') {
+          els.modeBanner.className = 'mode-banner is-live';
+          els.modeBanner.textContent = '● 쿠마앱 JSON 실시간 연동 중 · LIVE';
+          els.endpointNote.textContent = '연동된 JSON 엔드포인트에서 데이터를 수신 중입니다 (' + result.endpoint + ')';
+        } else if (result.mode === 'fallback-sample') {
+          els.modeBanner.className = 'mode-banner is-sample';
+          els.modeBanner.textContent = '◆ 연동 실패 (' + result.error + ') · 샘플 데이터 표시 중';
+          els.endpointNote.textContent = '엔드포인트 연결 실패로 샘플 데이터로 안전 폴백 중입니다 · 자동 재시도 활성';
+        } else {
+          els.modeBanner.className = 'mode-banner is-sample';
+          els.modeBanner.textContent = '◆ 샘플 데이터 표시 중 · 쿠마앱 JSON 미연동';
+        }
+
+        var updatedDate = new Date(result.fetchedAt || Date.now());
+        els.lastUpdated.textContent = isNaN(updatedDate.getTime()) ? formatClock(new Date()) : formatClock(updatedDate);
+
+        // Source badges per section
+        applySourceBadge(els.badgeSales, els.cardSales, src.sales);
+        applySourceBadge(els.badgeOrders, els.cardOrders, src.orders);
+        applySourceBadge(els.badgePreparingKpi, els.cardPreparingKpi, src.orders);
+        applySourceBadge(els.badgePreparing, els.panelPreparing, src.preparing);
+        applySourceBadge(els.badgeStock, els.panelStock, src.stock);
+        applySourceBadge(els.badgeStaff, els.panelStaff, src.staff);
+        applySourceBadge(els.badgeRecent, els.panelRecent, src.recent);
+
+        // KPI: Sales
+        els.kpiSalesAmount.textContent = formatWon(d.sales.todayAmount);
+        var pct = d.sales.targetAmount > 0
+          ? Math.min(100, Math.round((d.sales.todayAmount / d.sales.targetAmount) * 100))
+          : 0;
+        els.salesProgressFill.style.width = pct + '%';
+        els.kpiSalesTarget.textContent = d.sales.targetAmount > 0
+          ? '목표 ' + formatWon(d.sales.targetAmount) + ' 대비 ' + pct + '%'
+          : '오늘 누적 매출';
+        if (d.sales.deltaPercent != null) {
+          var sign = d.sales.deltaPercent >= 0 ? '+' : '';
+          els.kpiSalesDelta.textContent = '전일 대비 ' + sign + d.sales.deltaPercent.toFixed(1) + '%';
+        } else {
+          els.kpiSalesDelta.textContent = '비교 데이터 없음';
+        }
+
+        // KPI: Orders
+        els.kpiOrdersCount.textContent = (d.orders.todayCount || 0).toLocaleString('ko-KR') + '건';
+        els.kpiOrdersCompleted.textContent = '완료 ' + (d.orders.completedCount || 0) + '건';
+        els.kpiOrdersAvgPrep.textContent = '평균 준비 ' + (d.orders.avgPrepMinutes || 0) + '분';
+
+        // KPI: Preparing
+        var urgentCount = d.preparingOrders.filter(function (o) { return !!o.urgent; }).length;
+        els.kpiPreparingCount.textContent = (d.orders.preparingCount || d.preparingOrders.length) + '건';
+        els.kpiPreparingUrgent.textContent = urgentCount > 0 ? '지연 주의 ' + urgentCount + '건' : '지연 없음';
+
+        // Preparing Queue
+        els.preparingList.innerHTML = d.preparingOrders.map(function (o) {
+          return '<li class="prep-item' + (o.urgent ? ' is-urgent' : '') + '">' +
+            '<span class="order-no">' + escapeHtml(o.orderNo) + '</span>' +
+            '<div class="prep-main">' +
+              '<span class="prep-menu">' + escapeHtml(o.menu) + '</span>' +
+              '<span class="prep-sub">' + escapeHtml(o.channel || '매장') + (o.urgent ? ' · 우선 확인 필요' : ' · 조리 진행 중') + '</span>' +
+            '</div>' +
+            '<span class="elapsed-pill">' + escapeHtml(o.elapsedMin) + '분</span>' +
+          '</li>';
+        }).join('');
+
+        // Low Stock Alerts
+        els.stockList.innerHTML = d.lowStockAlerts.map(function (s) {
+          var critical = s.level === 'critical';
+          return '<li class="stock-item' + (critical ? ' is-critical' : '') + '">' +
+            '<span class="stock-name">' + escapeHtml(s.item) + '</span>' +
+            '<span class="stock-right">' +
+              '<span class="stock-qty">' + escapeHtml(s.current) + ' / ' + escapeHtml(s.threshold) + escapeHtml(s.unit || '') + '</span>' +
+              '<span class="level-tag">' + (critical ? '긴급' : '주의') + '</span>' +
+            '</span>' +
+          '</li>';
+        }).join('');
+
+        // Staff & Tasks
+        var statusTextMap = { working: '근무 중', warning: '확인 필요', idle: '대기' };
+        els.staffList.innerHTML = d.staffTasks.map(function (st) {
+          var cls = statusTextMap[st.status] ? st.status : 'idle';
+          return '<li class="staff-item">' +
+            '<div class="staff-info">' +
+              '<div class="staff-top"><span>' + escapeHtml(st.name) + '</span><span class="staff-role">' + escapeHtml(st.role) + '</span></div>' +
+              '<span class="staff-task">' + escapeHtml(st.task) + '</span>' +
+            '</div>' +
+            '<span class="staff-status ' + cls + '">' + statusTextMap[cls] + '</span>' +
+          '</li>';
+        }).join('');
+
+        // Recent Orders
+        els.recentList.innerHTML = d.recentOrders.map(function (r) {
+          return '<li class="recent-item">' +
+            '<div class="recent-top">' +
+              '<span class="recent-no">' + escapeHtml(r.orderNo) + '</span>' +
+              '<span class="recent-time">' + escapeHtml(r.time) + '</span>' +
+            '</div>' +
+            '<div class="recent-summary">' + escapeHtml(r.summary) + '</div>' +
+            '<div class="recent-bottom">' +
+              '<span>' + formatWon(r.amount) + '</span>' +
+              '<span class="recent-status">' + escapeHtml(r.status || '완료') + '</span>' +
+            '</div>' +
+          '</li>';
+        }).join('');
+      }
+
+      function refreshNow() {
+        countdown = refreshSeconds;
+        els.refreshCountdown.textContent = countdown + '초';
+        return adapter.loadStoreSnapshot(config).then(renderSnapshot);
+      }
+
+      els.manualRefreshBtn.addEventListener('click', function () {
+        refreshNow();
+      });
+
+      updateClock();
+      refreshNow();
+
+      setInterval(function () {
+        updateClock();
+        if (document.hidden) return;
+        countdown -= 1;
+        if (countdown <= 0) {
+          refreshNow();
+        } else {
+          els.refreshCountdown.textContent = countdown + '초';
+        }
+      }, 1000);
+    })();
+  </script>
+</body>
+</html>
