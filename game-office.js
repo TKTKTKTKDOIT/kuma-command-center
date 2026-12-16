@@ -97,7 +97,7 @@
       var m = (btn.getAttribute('aria-label') || '').match(/^(OpenClaw|Hermes)-(\d+)\s+([^,]+),\s*상태\s*([^,]+),/);
       if (!m) return;
       var text = btn.textContent || '';
-      var modelMatch = text.match(/qwen[^\s]*/i) || text.match(/[A-Za-z0-9._-]+:[A-Za-z0-9._-]+/);
+      var modelMatch = text.match(/qwen[0-9]+:[0-9]+[a-z]*/i) || text.match(/[A-Za-z0-9._-]+:[A-Za-z0-9._-]+/);
       agents.push({
         name: m[1] + '-' + m[2], team: m[1], role: m[3].trim(),
         status: statusKey(m[4].trim()), statusLabel: m[4].trim(),
