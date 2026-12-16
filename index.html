@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kuma Command Center · 종합오피스 상황판 (Stage 2)</title>
+  <title>Kuma Command Center · 종합오피스 상황판 (Stage 3)</title>
   <style>
     :root {
       --bg-parchment: #f5edd9;
@@ -97,7 +97,7 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px 20px;
+      gap: 12px 18px;
     }
 
     .title-group {
@@ -129,7 +129,7 @@
 
     h1 {
       margin: 0;
-      font-size: 1.3rem;
+      font-size: 1.28rem;
       font-weight: 800;
       letter-spacing: -0.02em;
       color: var(--text-main);
@@ -149,13 +149,26 @@
       white-space: nowrap;
     }
 
+    .mock-pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      background: var(--bg-parchment);
+      border: 1px solid var(--border-soft);
+      border-radius: 999px;
+      padding: 2px 9px;
+      white-space: nowrap;
+    }
+
     .subtitle {
       margin: 0;
       font-size: 0.81rem;
       color: var(--text-sub);
     }
 
-    /* Simulator controls */
+    /* Simulator & Burst controls */
     .sim-controls {
       display: flex;
       flex-wrap: wrap;
@@ -166,9 +179,9 @@
     .btn {
       appearance: none;
       font-family: inherit;
-      font-size: 0.83rem;
+      font-size: 0.82rem;
       font-weight: 800;
-      padding: 8px 14px;
+      padding: 8px 13px;
       border-radius: 11px;
       cursor: pointer;
       white-space: nowrap;
@@ -197,6 +210,19 @@
     .btn-primary:active {
       transform: translateY(2px);
       box-shadow: 0 1px 0 var(--accent-red-dark);
+    }
+
+    .btn-burst {
+      border: 2px solid #8a4b12;
+      background: linear-gradient(180deg, #f3a13b 0%, #d9731a 100%);
+      color: #fffaf0;
+      box-shadow: 0 3px 0 #8a4b12;
+    }
+
+    .btn-burst:hover { filter: brightness(1.05); }
+    .btn-burst:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #8a4b12;
     }
 
     .btn-secondary {
@@ -281,8 +307,39 @@
       font-size: 0.9rem;
     }
 
+    .engine-status-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .engine-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.79rem;
+      font-weight: 800;
+      color: var(--text-main);
+      background: #fbeee0;
+      border: 1.5px solid var(--accent-orange);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .engine-active-names {
+      font-size: 0.77rem;
+      font-weight: 700;
+      color: var(--accent-red);
+      background: #fff4ec;
+      border: 1px solid #e4b59c;
+      border-radius: 999px;
+      padding: 4px 11px;
+    }
+
     .sim-state-text {
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       font-weight: 700;
       color: var(--text-sub);
       background: var(--bg-parchment);
@@ -435,7 +492,7 @@
       gap: 8px;
       position: relative;
       cursor: pointer;
-      transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.12s ease;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
     }
 
     .agent-card:hover {
@@ -453,9 +510,9 @@
       box-shadow: 0 0 0 3px rgba(181, 43, 29, 0.2), var(--shadow-card);
     }
 
-    .agent-card.is-highlighted {
+    .agent-card.is-moving {
       border-color: var(--accent-orange);
-      box-shadow: 0 0 0 3px rgba(217, 91, 38, 0.26), var(--shadow-card);
+      box-shadow: 0 0 0 3px rgba(217, 91, 38, 0.28), var(--shadow-card);
     }
 
     .desk-strip {
@@ -480,10 +537,10 @@
       min-width: 0;
     }
 
-    /* Character seat — completely still normally */
+    /* Character seat — completely still normally (zero idle/wandering motion) */
     .seat-box {
-      width: 46px;
-      height: 46px;
+      width: 48px;
+      height: 48px;
       border-radius: 13px;
       background: var(--bg-desk-top);
       border: 1.5px solid var(--border-soft);
@@ -493,6 +550,7 @@
       justify-content: center;
       position: relative;
       flex-shrink: 0;
+      overflow: visible;
     }
 
     .seat-box::after {
@@ -509,23 +567,93 @@
       font-size: 24px;
       line-height: 1;
       display: inline-block;
-      transform: translateY(-2px);
+      transform: translate3d(0, -2px, 0);
       user-select: none;
+      will-change: transform;
     }
 
-    /* One-shot bounce ONLY when status changes */
-    @keyframes agent-hop {
-      0%   { transform: translateY(-2px) scale(1); }
-      22%  { transform: translateY(-13px) scale(1.12); }
-      46%  { transform: translateY(-1px) scale(0.95); }
-      68%  { transform: translateY(-8px) scale(1.06); }
-      85%  { transform: translateY(-1px) scale(0.99); }
-      100% { transform: translateY(-2px) scale(1); }
+    /* Event pop badge (✓ for done, ! for error) — hidden unless triggered */
+    .motion-pop {
+      position: absolute;
+      top: -9px;
+      right: -8px;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      line-height: 20px;
+      text-align: center;
+      color: #ffffff;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate3d(0, 6px, 0) scale(0.6);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
     }
 
-    .avatar-char.animate-hop {
-      animation: agent-hop 0.8s cubic-bezier(0.28, 0.84, 0.42, 1) 1;
+    .motion-pop.pop-done {
+      background: var(--st-done);
+      animation: pop-badge 0.95s ease-out 1;
     }
+
+    .motion-pop.pop-error {
+      background: var(--st-error);
+      animation: pop-badge 0.9s ease-out 1;
+    }
+
+    @keyframes pop-badge {
+      0%   { opacity: 0; transform: translate3d(0, 6px, 0) scale(0.6); }
+      20%  { opacity: 1; transform: translate3d(0, -4px, 0) scale(1.12); }
+      72%  { opacity: 1; transform: translate3d(0, -5px, 0) scale(1); }
+      100% { opacity: 0; transform: translate3d(0, -9px, 0) scale(0.85); }
+    }
+
+    /* Event-specific short CSS transform motions (0.85s ~ 1.0s, one-shot only) */
+    /* 1) Working: lean slightly toward desk with small typing nods */
+    @keyframes motion-working {
+      0%   { transform: translate3d(0, -2px, 0) rotate(0deg); }
+      18%  { transform: translate3d(1px, 0px, 0) rotate(7deg); }
+      34%  { transform: translate3d(1px, -3px, 0) rotate(5deg); }
+      50%  { transform: translate3d(1px, 0px, 0) rotate(8deg); }
+      68%  { transform: translate3d(1px, -3px, 0) rotate(4deg); }
+      84%  { transform: translate3d(0px, -1px, 0) rotate(2deg); }
+      100% { transform: translate3d(0, -2px, 0) rotate(0deg); }
+    }
+
+    /* 2) Done: light jump */
+    @keyframes motion-done {
+      0%   { transform: translate3d(0, -2px, 0) scale(1); }
+      24%  { transform: translate3d(0, -14px, 0) scale(1.1); }
+      48%  { transform: translate3d(0, -1px, 0) scale(0.95); }
+      70%  { transform: translate3d(0, -8px, 0) scale(1.05); }
+      88%  { transform: translate3d(0, -1px, 0) scale(0.99); }
+      100% { transform: translate3d(0, -2px, 0) scale(1); }
+    }
+
+    /* 3) Error: short left-right shake */
+    @keyframes motion-error {
+      0%   { transform: translate3d(0, -2px, 0) rotate(0deg); }
+      16%  { transform: translate3d(-5px, -2px, 0) rotate(-8deg); }
+      32%  { transform: translate3d(5px, -2px, 0) rotate(8deg); }
+      48%  { transform: translate3d(-4px, -2px, 0) rotate(-6deg); }
+      64%  { transform: translate3d(4px, -2px, 0) rotate(6deg); }
+      80%  { transform: translate3d(-2px, -2px, 0) rotate(-3deg); }
+      100% { transform: translate3d(0, -2px, 0) rotate(0deg); }
+    }
+
+    /* 4) Idle: gentle settle/sink slightly */
+    @keyframes motion-idle {
+      0%   { transform: translate3d(0, -2px, 0) scaleY(1); }
+      38%  { transform: translate3d(0, 2px, 0) scaleY(0.93); }
+      70%  { transform: translate3d(0, 1px, 0) scaleY(0.96); }
+      100% { transform: translate3d(0, -2px, 0) scaleY(1); }
+    }
+
+    .avatar-char.motion-working { animation: motion-working 1.0s ease-in-out 1; }
+    .avatar-char.motion-done    { animation: motion-done 0.95s cubic-bezier(0.28, 0.84, 0.42, 1) 1; }
+    .avatar-char.motion-error   { animation: motion-error 0.9s ease-in-out 1; }
+    .avatar-char.motion-idle    { animation: motion-idle 0.85s ease-in-out 1; }
 
     .identity {
       min-width: 0;
@@ -842,10 +970,7 @@
       cursor: pointer;
     }
 
-    .drawer-close:hover {
-      background: #f2e4c9;
-    }
-
+    .drawer-close:hover { background: #f2e4c9; }
     .drawer-close:focus-visible {
       outline: 3px solid #f59e0b;
       outline-offset: 2px;
@@ -934,9 +1059,14 @@
       }
     }
 
-    /* Respect reduced motion */
+    /* Respect reduced motion: disable all movement animations */
     @media (prefers-reduced-motion: reduce) {
-      .avatar-char.animate-hop {
+      .avatar-char.motion-working,
+      .avatar-char.motion-done,
+      .avatar-char.motion-error,
+      .avatar-char.motion-idle,
+      .motion-pop.pop-done,
+      .motion-pop.pop-error {
         animation: none !important;
       }
       .btn,
@@ -957,19 +1087,21 @@
           <div class="title-row">
             <span class="brand-mark" aria-hidden="true">🐻</span>
             <h1>Kuma Command Center · 종합오피스 상황판</h1>
-            <span class="stage-badge">Stage 2 · 목업 시뮬레이터</span>
+            <span class="stage-badge">Stage 3 · 이벤트 이동 엔진</span>
+            <span class="mock-pill">목업 데이터 · 연동 전</span>
           </div>
-          <p class="subtitle">실제 API/폴링 연동 전 단계 · 브라우저 내 목업 시나리오로 동작 (카드를 클릭하면 모델 상세 열림)</p>
+          <p class="subtitle">배회 없음 · 상태 변경 이벤트 시 최대 2명 동시 이동 + FIFO 큐 순차 처리 (카드 클릭으로 모델 상세)</p>
         </div>
 
-        <div class="sim-controls" role="group" aria-label="목업 시뮬레이터 컨트롤">
+        <div class="sim-controls" role="group" aria-label="시뮬레이터 및 이벤트 이동 엔진 컨트롤">
           <button type="button" id="simToggleBtn" class="btn btn-primary" aria-pressed="false">▶ 시뮬레이터 시작</button>
           <button type="button" id="simStepBtn" class="btn btn-secondary">한 단계 실행</button>
+          <button type="button" id="burstTestBtn" class="btn btn-burst">⚡ 이벤트 버스트 테스트 (5건 동시)</button>
           <button type="button" id="simResetBtn" class="btn btn-ghost">초기화</button>
         </div>
       </div>
 
-      <!-- Real-time Status Summary Counts -->
+      <!-- Real-time Status Summary Counts + Motion Engine Telemetry -->
       <div class="summary-strip">
         <div class="status-counters" aria-label="상태별 요약 카운트" aria-live="polite">
           <span class="counter-chip working"><span class="dot working"></span>작업 중 <span id="countWorking" class="counter-num">0</span>명</span>
@@ -977,14 +1109,19 @@
           <span class="counter-chip done"><span class="dot done"></span>완료 <span id="countDone" class="counter-num">0</span>명</span>
           <span class="counter-chip error"><span class="dot error"></span>오류 <span id="countError" class="counter-num">0</span>명</span>
         </div>
-        <span id="simStateBadge" class="sim-state-text">목업 시뮬레이터: 대기 중 (3초 간격)</span>
+
+        <div class="engine-status-wrap" aria-live="polite">
+          <span id="engineBadge" class="engine-badge">이동 중 0/2 · 대기열 0건</span>
+          <span id="engineActiveNames" class="engine-active-names">이동 중: 없음</span>
+          <span id="simStateBadge" class="sim-state-text">목업 시뮬레이터: 대기 중</span>
+        </div>
       </div>
     </header>
 
     <!-- Main Office Floor -->
     <main class="office-floor" aria-label="오피스 좌석 배치도">
       <div class="floor-meta">
-        <span>🪑 총 <strong>11석</strong> · 에이전트 카드 클릭(또는 Enter)으로 모델 상세 확인 · 평소 정지, 변경 시 1회 반응</span>
+        <span>🪑 총 <strong>11석</strong> · 평소 전원 정지 · 작업중(끄덕임) · 완료(점프+✓) · 오류(흔들림+!) · 대기(가라앉음)</span>
         <span id="changeLog" class="change-log" aria-live="polite">목업 데이터 초기 상태 표시 중</span>
       </div>
 
@@ -1019,13 +1156,13 @@
     <section class="recent-panel" aria-labelledby="recent-heading">
       <div class="recent-header">
         <h2 id="recent-heading" class="recent-title">✅ 최근 완료 3건</h2>
-        <span class="recent-sub">시뮬레이터에서 '완료' 발생 시 맨 위에 자동 추가 · 항상 최신 3건 유지 (목업)</span>
+        <span class="recent-sub">이벤트 엔진에서 '완료' 실행 시 맨 위에 자동 추가 · 항상 최신 3건 유지 (목업)</span>
       </div>
       <ul id="recentList" class="recent-list" aria-live="polite"></ul>
     </section>
 
     <div class="footer-note">
-      Kuma Command Center · Stage 2 목업 시뮬레이터 (실제 API/실시간 연동 전 · 모델 플레이스홀더 qwen3:8b)
+      Kuma Command Center · Stage 3 이벤트 이동 엔진 (목업 데이터 · 동시 최대 2명 + FIFO 큐 상한 12건 · 모델 플레이스홀더 qwen3:8b)
     </div>
   </div>
 
@@ -1075,7 +1212,7 @@
           <dd id="detailMemo">-</dd>
         </dl>
         <div class="mock-notice">
-          ※ 현재 화면은 <strong>Stage 2 목업/플레이스홀더</strong>입니다. 실제 모델 런타임, 엔드포인트, 컨텍스트 한도는 추후 실시간 연동 단계에서 확인·반영됩니다.
+          ※ 현재 화면은 <strong>Stage 3 목업/플레이스홀더</strong>입니다. 실제 모델 런타임, 엔드포인트, 컨텍스트 한도는 추후 실시간 연동 단계에서 확인·반영됩니다.
         </div>
       </section>
     </div>
@@ -1084,11 +1221,13 @@
   <script>
     (function () {
       const STATUS_META = {
-        working: { label: "작업 중", dotClass: "working" },
-        idle:    { label: "대기",    dotClass: "idle" },
-        done:    { label: "완료",    dotClass: "done" },
-        error:   { label: "오류",    dotClass: "error" }
+        working: { label: "작업 중", dotClass: "working", motionClass: "motion-working", durationMs: 1000, popText: "",  popClass: "" },
+        idle:    { label: "대기",    dotClass: "idle",    motionClass: "motion-idle",    durationMs: 850,  popText: "",  popClass: "" },
+        done:    { label: "완료",    dotClass: "done",    motionClass: "motion-done",    durationMs: 950,  popText: "✓", popClass: "pop-done" },
+        error:   { label: "오류",    dotClass: "error",   motionClass: "motion-error",   durationMs: 900,  popText: "!", popClass: "pop-error" }
       };
+
+      const ALL_MOTION_CLASSES = ["motion-working", "motion-done", "motion-error", "motion-idle"];
 
       const TEAM_LABELS = {
         openclaw: "OpenClaw",
@@ -1100,7 +1239,7 @@
         { id: "openclaw-1", team: "openclaw", name: "OpenClaw-1", role: "기획",   emoji: "🧸", status: "working", task: "2분기 매장 운영 자동화 로드맵 초안 정리", model: "qwen3:8b", updatedAt: "초기 상태", memo: "기획 문서 초안 및 우선순위 정리 보조 (목업)" },
         { id: "openclaw-2", team: "openclaw", name: "OpenClaw-2", role: "개발",   emoji: "🐻", status: "working", task: "발주 알림 워크플로 모듈 구조 설계 및 점검", model: "qwen3:8b", updatedAt: "초기 상태", memo: "코드 구조 설계 및 스크립트 프로토타이핑 보조 (목업)" },
         { id: "openclaw-3", team: "openclaw", name: "OpenClaw-3", role: "디자인", emoji: "🦊", status: "done",    task: "양피지 톤 오피스 카드 여백·배지 시안 확정", model: "qwen3:8b", updatedAt: "초기 상태", memo: "UI 레이아웃 문구 및 컴포넌트 가이드 정리 (목업)" },
-        { id: "openclaw-4", team: "openclaw", name: "OpenClaw-4", role: "검수",   emoji: "🦉", status: "idle",    task: "스테이지 2 목업 화면 체크리스트 대기 중", model: "qwen3:8b", updatedAt: "초기 상태", memo: "화면 체크리스트 및 예외 케이스 점검 보조 (목업)" },
+        { id: "openclaw-4", team: "openclaw", name: "OpenClaw-4", role: "검수",   emoji: "🦉", status: "idle",    task: "스테이지 3 이벤트 이동 엔진 체크리스트 대기", model: "qwen3:8b", updatedAt: "초기 상태", memo: "화면 체크리스트 및 예외 케이스 점검 보조 (목업)" },
         { id: "openclaw-5", team: "openclaw", name: "OpenClaw-5", role: "문서",   emoji: "🦫", status: "done",    task: "종합오피스 상황판 화면 명세서 v1.0 정리", model: "qwen3:8b", updatedAt: "초기 상태", memo: "운영 매뉴얼 및 릴리스 노트 요약 작성 (목업)" },
 
         // Hermes 6
@@ -1118,7 +1257,7 @@
         { agent: "OpenClaw-3", text: "Kuma 양피지 컬러 팔레트 및 카드 여백 가이드 확정", time: "초기 목업" }
       ];
 
-      // Deterministic mock scenario sequence (easy to test & verify)
+      // Deterministic mock scenario sequence
       const MOCK_SCENARIO = [
         { id: "openclaw-2", status: "done",    task: "발주 알림 워크플로 모듈 구조 점검 완료" },
         { id: "hermes-2",   status: "working", task: "일일 마감 리포트 변환 규칙 재검증 진행 중" },
@@ -1130,19 +1269,27 @@
         { id: "hermes-4",   status: "done",    task: "전 지점 오픈 체크리스트 배정 현황 확정 완료" },
         { id: "openclaw-3", status: "idle",    task: "다음 디자인 시안 요청 대기 중" },
         { id: "hermes-6",   status: "done",    task: "신규 스태프 온보딩 FAQ 답변 템플릿 배포 완료" },
-        { id: "openclaw-4", status: "done",    task: "스테이지 2 키보드 접근성 검수 체크 완료" },
+        { id: "openclaw-4", status: "done",    task: "스테이지 3 이벤트 이동 엔진 검수 완료" },
         { id: "hermes-2",   status: "error",   task: "일일 마감 리포트 예외 포맷 재확인 필요" }
+      ];
+
+      // 5 distinct agents burst test covering all 4 event types (done, error, working, idle, done)
+      const BURST_EVENTS_BATCH = [
+        { id: "openclaw-2", status: "done",    task: "[버스트] 발주 알림 워크플로 모듈 점검 완료" },
+        { id: "hermes-2",   status: "error",   task: "[버스트] 마감 리포트 변환 규칙 예외 감지" },
+        { id: "openclaw-4", status: "working", task: "[버스트] 동시 이동 큐 순서 검수 작업 시작" },
+        { id: "hermes-3",   status: "idle",    task: "[버스트] 집계표 산출 후 다음 요청 대기" },
+        { id: "hermes-1",   status: "done",    task: "[버스트] 상권 가격대 비교 요약 리포트 완료" }
       ];
 
       // Runtime state
       let agents = [];
       let recentCompleted = [];
       let scenarioIndex = 0;
-      let simTimerId = null; // Single timer only
+      let simTimerId = null; // Single simulator timer
       let isRunning = false;
       let selectedAgentId = null;
       let lastFocusedEl = null;
-      let highlightedId = null;
 
       // DOM refs
       const openclawGrid = document.getElementById("openclawGrid");
@@ -1151,8 +1298,11 @@
       const changeLog = document.getElementById("changeLog");
       const simToggleBtn = document.getElementById("simToggleBtn");
       const simStepBtn = document.getElementById("simStepBtn");
+      const burstTestBtn = document.getElementById("burstTestBtn");
       const simResetBtn = document.getElementById("simResetBtn");
       const simStateBadge = document.getElementById("simStateBadge");
+      const engineBadge = document.getElementById("engineBadge");
+      const engineActiveNames = document.getElementById("engineActiveNames");
 
       const countWorkingEl = document.getElementById("countWorking");
       const countIdleEl = document.getElementById("countIdle");
@@ -1177,6 +1327,12 @@
       const detailContext = document.getElementById("detailContext");
       const detailMemo = document.getElementById("detailMemo");
 
+      const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+      function prefersReducedMotion() {
+        return reducedMotionQuery && reducedMotionQuery.matches;
+      }
+
       function formatNowTime() {
         const d = new Date();
         const hh = String(d.getHours()).padStart(2, "0");
@@ -1189,7 +1345,6 @@
         agents = INITIAL_AGENTS.map(function (a) { return Object.assign({}, a); });
         recentCompleted = INITIAL_RECENT_COMPLETED.map(function (r) { return Object.assign({}, r); });
         scenarioIndex = 0;
-        highlightedId = null;
       }
 
       function updateSummaryCounts() {
@@ -1220,6 +1375,7 @@
           '<div class="card-top">' +
             '<div class="seat-box" aria-hidden="true">' +
               '<span class="avatar-char">' + agent.emoji + '</span>' +
+              '<span class="motion-pop" aria-hidden="true"></span>' +
             '</div>' +
             '<div class="identity">' +
               '<div class="name-row">' +
@@ -1350,33 +1506,22 @@
         }
       }
 
-      function applyNextScenarioStep() {
-        const step = MOCK_SCENARIO[scenarioIndex];
-        scenarioIndex = (scenarioIndex + 1) % MOCK_SCENARIO.length;
-
-        const agent = agents.find(function (a) { return a.id === step.id; });
-        if (!agent) return;
+      // Apply state & DOM update for a single agent event
+      function commitAgentEventToDOM(event) {
+        const agent = agents.find(function (a) { return a.id === event.id; });
+        if (!agent) return null;
 
         const prevStatus = agent.status;
         const nowStr = formatNowTime();
 
-        agent.status = step.status;
-        agent.task = step.task;
+        agent.status = event.status;
+        agent.task = event.task;
         agent.updatedAt = nowStr;
 
-        // Clear highlight from previous card
-        if (highlightedId && highlightedId !== agent.id) {
-          const prevCard = document.getElementById("card-" + highlightedId);
-          if (prevCard) prevCard.classList.remove("is-highlighted");
-        }
-        highlightedId = agent.id;
-
-        // Update ONLY this agent's card DOM
         const card = document.getElementById("card-" + agent.id);
         if (card) {
           const nextMeta = STATUS_META[agent.status];
           card.dataset.status = agent.status;
-          card.classList.add("is-highlighted");
           card.setAttribute("aria-label", agent.name + " " + agent.role + ", 상태 " + nextMeta.label + ", 모델 상세 열기");
 
           const pill = card.querySelector(".status-pill");
@@ -1391,22 +1536,10 @@
           taskEl.textContent = agent.task;
           taskEl.title = agent.task;
           updatedEl.textContent = "변경: " + agent.updatedAt;
-
-          // Animate ONLY this character once (0.8s hop)
-          const avatar = card.querySelector(".avatar-char");
-          avatar.classList.remove("animate-hop");
-          void avatar.offsetWidth;
-          avatar.classList.add("animate-hop");
-          avatar.addEventListener("animationend", function onEnd() {
-            avatar.classList.remove("animate-hop");
-            avatar.removeEventListener("animationend", onEnd);
-          });
         }
 
-        // Update real-time summary counts
         updateSummaryCounts();
 
-        // If this agent transitioned to 'done', prepend to dynamic Recent Completed 3 feed
         if (agent.status === "done") {
           recentCompleted.unshift({
             agent: agent.name,
@@ -1417,13 +1550,214 @@
           renderRecentCompleted(true);
         }
 
-        // Keep open detail drawer synced if viewing this agent
         if (selectedAgentId === agent.id) {
           updateDrawerContent(agent);
         }
 
         changeLog.textContent =
           "[" + nowStr + "] " + agent.name + " (" + STATUS_META[prevStatus].label + " → " + STATUS_META[agent.status].label + ")";
+
+        return agent;
+      }
+
+      /* =========================================================
+       * Stage 3 Event Motion Engine
+       * - Max 2 concurrent active motions
+       * - FIFO queue with per-agent deduplication (keeps latest)
+       * - Queue size cap (MAX_QUEUE_SIZE = 12)
+       * - Clean reset/pause/visibility teardown
+       * ========================================================= */
+      const MotionEngine = (function () {
+        const MAX_CONCURRENT = 2;
+        const MAX_QUEUE_SIZE = 12;
+
+        // activeMap: agentId -> { agentName, cleanup }
+        const activeMap = new Map();
+        // fifoQueue: Array<{ id, status, task }>
+        const fifoQueue = [];
+
+        function updateTelemetry() {
+          const activeCount = activeMap.size;
+          const queuedCount = fifoQueue.length;
+          engineBadge.textContent = "이동 중 " + activeCount + "/" + MAX_CONCURRENT + " · 대기열 " + queuedCount + "건";
+
+          if (activeCount === 0) {
+            engineActiveNames.textContent = "이동 중: 없음";
+          } else {
+            const names = [];
+            activeMap.forEach(function (entry) { names.push(entry.agentName); });
+            engineActiveNames.textContent = "이동 중: " + names.join(", ");
+          }
+        }
+
+        function clearCardMotionClasses(card) {
+          if (!card) return;
+          card.classList.remove("is-moving");
+          const avatar = card.querySelector(".avatar-char");
+          const pop = card.querySelector(".motion-pop");
+          if (avatar) {
+            ALL_MOTION_CLASSES.forEach(function (cls) { avatar.classList.remove(cls); });
+          }
+          if (pop) {
+            pop.className = "motion-pop";
+            pop.textContent = "";
+          }
+        }
+
+        function finishActive(agentId) {
+          const entry = activeMap.get(agentId);
+          if (!entry) return;
+          entry.cleanup();
+          activeMap.delete(agentId);
+          updateTelemetry();
+          drain();
+        }
+
+        function startMove(event) {
+          const agent = commitAgentEventToDOM(event);
+          if (!agent) {
+            drain();
+            return;
+          }
+
+          // Respect prefers-reduced-motion: update state immediately, no motion
+          if (prefersReducedMotion()) {
+            updateTelemetry();
+            drain();
+            return;
+          }
+
+          const card = document.getElementById("card-" + agent.id);
+          const meta = STATUS_META[agent.status];
+          if (!card || !meta) {
+            updateTelemetry();
+            drain();
+            return;
+          }
+
+          clearCardMotionClasses(card);
+          const avatar = card.querySelector(".avatar-char");
+          const pop = card.querySelector(".motion-pop");
+
+          card.classList.add("is-moving");
+          void avatar.offsetWidth; // ensure fresh one-shot playback
+          avatar.classList.add(meta.motionClass);
+
+          if (meta.popText && pop) {
+            pop.textContent = meta.popText;
+            pop.className = "motion-pop " + meta.popClass;
+          }
+
+          let done = false;
+          let fallbackTimer = null;
+
+          function onAnimEnd(e) {
+            if (e.target !== avatar) return;
+            finishActive(agent.id);
+          }
+
+          function cleanup() {
+            if (done) return;
+            done = true;
+            avatar.removeEventListener("animationend", onAnimEnd);
+            if (fallbackTimer !== null) {
+              clearTimeout(fallbackTimer);
+              fallbackTimer = null;
+            }
+            clearCardMotionClasses(card);
+          }
+
+          avatar.addEventListener("animationend", onAnimEnd);
+          // Safety fallback slightly longer than CSS duration in case animationend is skipped
+          fallbackTimer = setTimeout(function () {
+            finishActive(agent.id);
+          }, meta.durationMs + 180);
+
+          activeMap.set(agent.id, {
+            agentName: agent.name,
+            cleanup: cleanup
+          });
+          updateTelemetry();
+        }
+
+        function drain() {
+          while (activeMap.size < MAX_CONCURRENT && fifoQueue.length > 0) {
+            // Find the first queued item whose agent is NOT currently active
+            const nextIdx = fifoQueue.findIndex(function (ev) { return !activeMap.has(ev.id); });
+            if (nextIdx === -1) break;
+            const nextEvent = fifoQueue.splice(nextIdx, 1)[0];
+            startMove(nextEvent);
+          }
+          updateTelemetry();
+        }
+
+        function enqueue(event) {
+          if (!event || !event.id) return;
+
+          // If reduced motion is enabled, apply immediately without queuing
+          if (prefersReducedMotion()) {
+            commitAgentEventToDOM(event);
+            updateTelemetry();
+            return;
+          }
+
+          // Deduplicate in queue: if same agent already queued, merge/replace with latest event
+          const existingIdx = fifoQueue.findIndex(function (item) { return item.id === event.id; });
+          if (existingIdx !== -1) {
+            fifoQueue[existingIdx] = Object.assign({}, event);
+          } else {
+            // Enforce queue length cap
+            if (fifoQueue.length >= MAX_QUEUE_SIZE) {
+              fifoQueue.shift();
+            }
+            fifoQueue.push(Object.assign({}, event));
+          }
+
+          drain();
+        }
+
+        function enqueueBatch(events) {
+          if (!Array.isArray(events)) return;
+          events.forEach(function (ev) {
+            if (!ev || !ev.id) return;
+            if (prefersReducedMotion()) {
+              commitAgentEventToDOM(ev);
+              return;
+            }
+            const existingIdx = fifoQueue.findIndex(function (item) { return item.id === ev.id; });
+            if (existingIdx !== -1) {
+              fifoQueue[existingIdx] = Object.assign({}, ev);
+            } else {
+              if (fifoQueue.length >= MAX_QUEUE_SIZE) {
+                fifoQueue.shift();
+              }
+              fifoQueue.push(Object.assign({}, ev));
+            }
+          });
+          drain();
+        }
+
+        function clearAll() {
+          fifoQueue.length = 0;
+          activeMap.forEach(function (entry) {
+            entry.cleanup();
+          });
+          activeMap.clear();
+          updateTelemetry();
+        }
+
+        return {
+          enqueue: enqueue,
+          enqueueBatch: enqueueBatch,
+          clearAll: clearAll,
+          updateTelemetry: updateTelemetry
+        };
+      })();
+
+      function runNextScenarioStep() {
+        const step = MOCK_SCENARIO[scenarioIndex];
+        scenarioIndex = (scenarioIndex + 1) % MOCK_SCENARIO.length;
+        MotionEngine.enqueue(step);
       }
 
       function updateSimulatorUI(customBadgeText) {
@@ -1444,8 +1778,7 @@
         if (isRunning) return;
         isRunning = true;
         updateSimulatorUI();
-        // Single lightweight timer
-        simTimerId = setInterval(applyNextScenarioStep, 3000);
+        simTimerId = setInterval(runNextScenarioStep, 3000);
       }
 
       function pauseSimulator(reasonText) {
@@ -1454,7 +1787,8 @@
           simTimerId = null;
         }
         isRunning = false;
-        updateSimulatorUI(reasonText || "목업 시뮬레이터: 일시정지됨");
+        MotionEngine.clearAll();
+        updateSimulatorUI(reasonText || "목업 시뮬레이터: 일시정지됨 (큐 비움)");
       }
 
       function resetSimulator() {
@@ -1463,6 +1797,7 @@
         renderAllCards();
         updateSummaryCounts();
         renderRecentCompleted(false);
+        MotionEngine.updateTelemetry();
         changeLog.textContent = "초기 목업 상태와 최근 완료 3건으로 복원되었습니다";
         if (selectedAgentId) {
           const current = agents.find(function (a) { return a.id === selectedAgentId; });
@@ -1480,7 +1815,11 @@
       });
 
       simStepBtn.addEventListener("click", function () {
-        applyNextScenarioStep();
+        runNextScenarioStep();
+      });
+
+      burstTestBtn.addEventListener("click", function () {
+        MotionEngine.enqueueBatch(BURST_EVENTS_BATCH);
       });
 
       simResetBtn.addEventListener("click", function () {
@@ -1496,10 +1835,14 @@
         }
       });
 
-      // Automatically pause simulator when tab/page is hidden
+      // Automatically pause simulator & stop motion engine when tab/page is hidden
       document.addEventListener("visibilitychange", function () {
-        if (document.hidden && isRunning) {
-          pauseSimulator("목업 시뮬레이터: 탭 숨김으로 자동 일시정지");
+        if (document.hidden) {
+          if (isRunning) {
+            pauseSimulator("목업 시뮬레이터: 탭 숨김으로 자동 일시정지");
+          } else {
+            MotionEngine.clearAll();
+          }
         }
       });
 
@@ -1508,6 +1851,7 @@
       renderAllCards();
       updateSummaryCounts();
       renderRecentCompleted(false);
+      MotionEngine.updateTelemetry();
     })();
   </script>
 </body>
