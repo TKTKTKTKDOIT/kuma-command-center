@@ -177,7 +177,7 @@
     '<span id="goMoving">이동 중 0/2</span></span></div>' +
     '<div class="go-lights" aria-hidden="true"></div>' +
     '<div id="gameScene"><div class="go-building">' +
-    '<div class="go-floor f3"><span class="go-floor-label">3층 🌿 옥상정원 휴식층</span>' +
+    '<div class="go-floor f3"><span class="go-floor-label">3층 🌿 옥상정원</span>' +
     '<span class="go-sign">🐻 KUMA</span>' +
     '<span class="go-decor" style="left:24%;top:30%">🌳</span>' +
     '<span class="go-decor" style="left:60%;top:34%">🌻</span>' +
@@ -185,11 +185,11 @@
     '<span class="go-decor" style="left:42%;bottom:14%">🪴</span></div>' +
     '<div class="go-floor f2"><span class="go-floor-label">2층 🦉 Hermes 팀</span>' +
     '<span class="go-decor" style="right:13%;top:9%">🪟</span>' +
-    '<span class="go-decor" style="left:4%;top:36%">🖥️</span>' +
+    '<span class="go-decor" style="left:1.5%;top:54%">🖥️</span>' +
     '<div class="go-table"><span>💬 회의</span></div></div>' +
     '<div class="go-floor f1"><span class="go-floor-label">1층 🐻 OpenClaw 팀</span>' +
     '<span class="go-decor" style="right:13%;top:9%">🪟</span>' +
-    '<span class="go-decor" style="left:4%;top:36%">🖥️</span>' +
+    '<span class="go-decor" style="left:1.5%;top:54%">🖥️</span>' +
     '<div class="go-table"><span>💬 회의</span></div></div>' +
     '<div class="go-elevator" aria-hidden="true">🛗<span>EV</span></div>' +
     '</div></div>';
@@ -221,10 +221,10 @@
   // Waiting/rest goes to the rooftop garden; everyone else stays on home floor.
   // Working index 0 types at a desk, indexes 1-2 meet at the meeting table.
   function slot(agent, key, i) {
-    if (key === 'waiting') return { x: 26 + (i % 6) * 10, y: 10 + Math.floor(i / 6) * 4 };
+    if (key === 'waiting') return { x: 29 + (i % 6) * 9.2, y: 10 + Math.floor(i / 6) * 4 };
     var floorY = agent.team === 'OpenClaw' ? 74 : 42;
     if (key === 'done') return { x: 66 + (i % 3) * 7, y: floorY };
-    if (key === 'error') return { x: 82, y: floorY };
+    if (key === 'error') return { x: 80, y: floorY };
     var xs = [19, 38, 54, 27, 63, 46];
     var ys = [0, 0, 0, 3, 3, 3];
     var n = Math.min(i, xs.length - 1);
